@@ -203,7 +203,8 @@ export class Canvas2D {
       const x = this.sx(i), y = this.sy(i), r = this.r(i);
       if (x < -r - 2 || y < -r - 2 || x > this.w + r + 2 || y > this.h + r + 2) continue;
       const inFocus = fi < 0 || i === fi || nb.has(i);
-      ctx.globalAlpha = inFocus ? 1 : 1 - 0.8 * dimAmt;
+      if (!inFocus && dimAmt > 0) { this.shapePath(ctx, i, x, y, r); ctx.globalAlpha = 1; ctx.fillStyle = T.bg; ctx.fill(); }
+      ctx.globalAlpha = inFocus ? 1 : 1 - 0.82 * dimAmt;
       this.node(ctx, i, x, y, r);
     }
     ctx.globalAlpha = 1;
@@ -211,12 +212,15 @@ export class Canvas2D {
     // focused edges as curves with arrowheads, then the focus set redrawn on top
     if (fi >= 0) {
       const arrows = [];
-      ctx.globalAlpha = 0.25 + 0.75 * ft;
-      ctx.lineWidth = 1.1; ctx.strokeStyle = T.muted; ctx.beginPath();
+      // Busy nodes get thinner, fainter curves so the picture stays readable.
+      const many = this.inn[fi].length + this.out[fi].length;
+      const ea = (0.25 + 0.75 * ft) * (many > 80 ? 0.5 : many > 30 ? 0.7 : 0.95);
+      ctx.globalAlpha = ea;
+      ctx.lineWidth = many > 30 ? 0.9 : 1.1; ctx.strokeStyle = T.muted; ctx.beginPath();
       for (const s of this.inn[fi]) this.curve(ctx, s, fi, arrows);
       ctx.stroke();
       const inArrows = arrows.splice(0);
-      ctx.lineWidth = 1.4; ctx.strokeStyle = T.acc; ctx.beginPath();
+      ctx.lineWidth = many > 30 ? 1 : 1.3; ctx.strokeStyle = T.acc; ctx.beginPath();
       for (const t of this.out[fi]) this.curve(ctx, fi, t, arrows);
       ctx.stroke();
       const head = (list, color) => {
@@ -225,6 +229,7 @@ export class Canvas2D {
         ctx.fill();
       };
       head(inArrows, T.muted); head(arrows, T.acc);
+      ctx.globalAlpha = 1;
       for (const i of nb) this.node(ctx, i, this.sx(i), this.sy(i), this.r(i));
       const x = this.sx(fi), y = this.sy(fi), r = this.r(fi);
       this.node(ctx, fi, x, y, r);

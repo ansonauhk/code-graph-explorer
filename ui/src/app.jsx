@@ -199,7 +199,7 @@ function Micro({ D, pick, openSrc, dark }) {
 
 // ---------- macro: precomputed ForceAtlas2 positions drawn on a canvas ----------
 const PALETTE = ['#5b8db8', '#4e9c93', '#8b78b3', '#b66e63', '#7d9b55', '#a47398', '#c0974a', '#6f8596'];
-const GREY = '#a3a9b1';
+const greyFor = (dark) => (dark ? '#737a84' : '#b5bac1');
 const SHAPE = { C: 'circle', I: 'ring', E: 'diamond', A: 'triangle', '-': 'circle' };
 const ShapeIcon = ({ s }) => (
   <svg viewBox="-6 -6 12 12" aria-hidden="true">
@@ -230,7 +230,8 @@ function Macro({ M, onClass, onSrcClass, dark }) {
     M.packages.forEach(([, size, area]) => cnt.set(area, (cnt.get(area) || 0) + size));
     return [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, PALETTE.length).map(([a], i) => [a, PALETTE[i]]);
   }, [M]);
-  const colorOf = useMemo(() => { const m = new Map(areas); return (a) => m.get(a) || GREY; }, [areas]);
+  const GREY = greyFor(dark);
+  const colorOf = useMemo(() => { const m = new Map(areas); return (a) => m.get(a) || GREY; }, [areas, GREY]);
 
   useEffect(() => {
     const g = new Graph({ type: 'directed' });
@@ -265,7 +266,7 @@ function Macro({ M, onClass, onSrcClass, dark }) {
     sig.current.g.forEachNode((n, a) => { if (out.length < 12 && a.full.toLowerCase().includes(f)) out.push([n, a.full]); });
     return out;
   }, [find, level, gver]);
-  const focus = (n) => { if (!sig.current) return; setSel({ node: n, full: sig.current.g.getNodeAttribute(n, 'full') }); sig.current.focus(n, level === 'package' ? 3 : 7); };
+  const focus = (n) => { if (!sig.current) return; setSel({ node: n, full: sig.current.g.getNodeAttribute(n, 'full') }); sig.current.focus(n, level === 'package' ? 2.2 : 6); };
   const c2 = () => sig.current && sig.current.c2;
   const g = sig.current && sig.current.g;
 

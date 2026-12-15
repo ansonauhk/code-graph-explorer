@@ -19,7 +19,7 @@ export function prepMicro(m) {
   const full = (i) => types[m.methods[i][0]].full + '#' + m.methods[i][1];
   const search = m.methods.map((x, i) => full(i).toLowerCase());
   return {
-    n, types, label, full, search,
+    n, types, label, full, search, typeOf: (i) => m.methods[i][0],
     out: csr(n, m.calls, false), inn: csr(n, m.calls, true),
     parents: csr(n, m.overrides, false), children: csr(n, m.overrides, true),
   };

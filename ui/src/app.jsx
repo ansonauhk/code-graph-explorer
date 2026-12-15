@@ -167,6 +167,7 @@ function Macro({ M, onClass, dark }) {
   const sig = useRef(null);
   const [fail, setFail] = useState(null);
   const [sel, setSel] = useState(null);
+  const [gver, setGver] = useState(0);
   const selRef = useRef(null);
   selRef.current = sel;
   const open = useCallback((full) => {
@@ -186,11 +187,13 @@ function Macro({ M, onClass, dark }) {
     const g = new Graph({ type: 'directed' });
     const ink = dark ? '#e8edf0' : '#121212';
     const edgeCol = dark ? 'rgba(200,215,225,0.07)' : 'rgba(30,50,60,0.06)';
+    // Node sizes are in screen pixels, so shrink them on narrow screens to keep the layout readable.
+    const k = Math.min(1, Math.max(0.45, (box.current.clientWidth || 1000) / 1000));
     if (level === 'package') {
-      M.packages.forEach(([name, size, area], i) => g.addNode('p' + i, { x: M.packagePos[i][0], y: M.packagePos[i][1], size: 2 + Math.sqrt(size) * 1.6, color: colorOf(area), label: name.replace(/^org\.hibernate\./, ''), full: name }));
+      M.packages.forEach(([name, size, area], i) => g.addNode('p' + i, { x: M.packagePos[i][0], y: M.packagePos[i][1], size: (2 + Math.sqrt(size) * 1.6) * k, color: colorOf(area), label: name.replace(/^org\.hibernate\./, ''), full: name }));
       M.packageEdges.forEach(([a, b, n]) => g.addEdge('p' + a, 'p' + b, { size: Math.min(4, 0.3 + Math.log10(n)), color: edgeCol }));
     } else {
-      M.classes.forEach(([name, p, size], i) => g.addNode('c' + i, { x: M.classPos[i][0], y: M.classPos[i][1], size: 1.5 + Math.sqrt(size) * 0.7, color: colorOf(M.packages[p][2]), label: name.slice(name.lastIndexOf('.') + 1), full: name }));
+      M.classes.forEach(([name, p, size], i) => g.addNode('c' + i, { x: M.classPos[i][0], y: M.classPos[i][1], size: (1.5 + Math.sqrt(size) * 0.7) * k, color: colorOf(M.packages[p][2]), label: name.slice(name.lastIndexOf('.') + 1), full: name }));
       M.classEdges.forEach(([a, b, n]) => g.addEdge('c' + a, 'c' + b, { size: 0.4, color: edgeCol }));
     }
     const click = (node) => openRef.current(g.getNodeAttribute(node, 'full'));
@@ -206,6 +209,7 @@ function Macro({ M, onClass, dark }) {
     if (!WEBGL) {
       const c2 = new Canvas2D(g, box.current, { dark, onClick: click, onTap: tap, labelMin: level === 'package' ? 7 : 9 });
       sig.current = { g, focus: (n, ratio) => c2.focus(n, 1 / ratio), highlight: (n) => c2.highlight(n) };
+      setGver((v) => v + 1);
       return () => { c2.kill(); sig.current = null; };
     }
     let hover = null, nb = new Set(), pinned = false;
@@ -241,6 +245,7 @@ function Macro({ M, onClass, dark }) {
       highlight: (n) => { pinned = n != null; setHover(n); },
       focus: (n, ratio) => { pinned = true; setHover(n); const p = r.getNodeDisplayData(n); if (p) r.getCamera().animate({ x: p.x, y: p.y, ratio }, { duration: 500 }); },
     };
+    setGver((v) => v + 1);
     return () => { r.kill(); sig.current = null; };
   }, [level, M, dark, colorOf, onClass]);
 
@@ -249,7 +254,7 @@ function Macro({ M, onClass, dark }) {
     const f = find.toLowerCase(); const out = [];
     sig.current.g.forEachNode((n, a) => { if (out.length < 12 && a.full.toLowerCase().includes(f)) out.push([n, a.full]); });
     return out;
-  }, [find, level]);
+  }, [find, level, gver]);
   const focus = (n) => { if (!sig.current) return; setSel({ node: n, full: sig.current.g.getNodeAttribute(n, 'full') }); sig.current.focus(n, level === 'package' ? 0.3 : 0.15); };
 
   return (

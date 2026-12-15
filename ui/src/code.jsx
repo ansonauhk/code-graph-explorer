@@ -64,7 +64,7 @@ function renderLine(X, P, l, selG, selL) {
   while (j < n) {
     let e = j + 1;
     while (e < n && own[e] === own[j] && (own[j] >= 0 || cls[e] === cls[j])) e++;
-    if (own[j] >= 0) { const o = oc[own[j]]; out.push(<span key={j} data-r={o[2]} className={symClass(X, o, selG, selL)}>{s.slice(j, e)}</span>); }
+    if (own[j] >= 0) { const o = oc[own[j]]; out.push(<span key={j} data-r={o[2]} role="button" className={symClass(X, o, selG, selL)}>{s.slice(j, e)}</span>); }
     else if (cls[j]) out.push(<span key={j} className={'t-' + cls[j]}>{s.slice(j, e)}</span>);
     else out.push(s.slice(j, e));
     j = e;
@@ -167,6 +167,7 @@ function SearchPane({ X, q, setQ, filter, setFilter, onPick, inputRef }) {
           <li key={i}><button onClick={() => onPick(i)}>
             <Badge kind={X.kind(i)} />
             <span className="nm"><b><Hl text={X.name(i) + (X.cat(i) === 'method' ? '()' : '')} q={q} /></b><small>{X.container(i) || (X.cat(i) === 'pkg' ? 'package' : '')}{X.external(i) && <em className="ext">external</em>}</small></span>
+            {X.cat(i) === 'method' && X.S.f[i] >= 0 && <span className="lno" title="Line">{X.S.l[i] + 1}</span>}
           </button></li>
         ))}
       </ul>

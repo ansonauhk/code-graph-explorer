@@ -442,6 +442,8 @@ export function CodeExplorer({ X, route, nav, openCallChain }) {
   const [hover, setHover] = useState(null);
   const hoverT = useRef(null);
   const codeBox = useRef(null);
+  const [codeSeen, setCodeSeen] = useState(true);
+  useEffect(() => { const el = codeBox.current; if (!el || !('IntersectionObserver' in window)) return; const io = new IntersectionObserver(([e]) => setCodeSeen(e.isIntersecting), { threshold: 0.15 }); io.observe(el); return () => io.disconnect(); }, [wide]);
   const inputRef = useRef(null);
   const { file, line = 0, sym = null, nonce } = route;
   const Pst = useAsync(() => (file != null ? loadFile(file) : null), [file]);
@@ -531,7 +533,7 @@ export function CodeExplorer({ X, route, nav, openCallChain }) {
       </section>
       {wide ? <aside className="panel">{panel}</aside> : (
         <>
-          {hasSel && !sheet && <button className="fab" onClick={() => setSheet(true)}>Symbol details</button>}
+          {hasSel && !sheet && codeSeen && <button className="fab" onClick={() => setSheet(true)}>Symbol details</button>}
           <div className={'sheet' + (sheet && hasSel ? ' open' : '')} aria-hidden={!(sheet && hasSel)}>
             <div className="sheethead"><span className="grip" /><button className="x" aria-label="Close details" onClick={() => setSheet(false)}>×</button></div>
             <div className="sheetbody">{hasSel ? panel : null}</div>

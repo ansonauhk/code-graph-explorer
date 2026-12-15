@@ -37,6 +37,8 @@ async function load(url, onBytes) {
 }
 
 import { prepMicro, walk } from './graph.js';
+import { Canvas2D, hasWebGL } from './canvas2d.js';
+const WEBGL = typeof document !== 'undefined' && hasWebGL();
 
 const elk = new ELK();
 async function layout(D, g, root) {
@@ -177,6 +179,16 @@ function Macro({ M, onClass, dark }) {
       M.classes.forEach(([name, p, size], i) => g.addNode('c' + i, { x: M.classPos[i][0], y: M.classPos[i][1], size: 1.5 + Math.sqrt(size) * 0.7, color: colorOf(M.packages[p][2]), label: name.slice(name.lastIndexOf('.') + 1), full: name }));
       M.classEdges.forEach(([a, b, n]) => g.addEdge('c' + a, 'c' + b, { size: 0.4, color: edgeCol }));
     }
+    const click = (node) => {
+      const full = g.getNodeAttribute(node, 'full');
+      if (level === 'package') { setLevel('class'); setFind(full + '.'); } else onClass(full);
+    };
+    setFail(null);
+    if (!WEBGL) {
+      const c2 = new Canvas2D(g, box.current, { dark, onClick: click, labelMin: level === 'package' ? 7 : 9 });
+      sig.current = { g, focus: (n, ratio) => c2.focus(n, 1 / ratio) };
+      return () => { c2.kill(); sig.current = null; };
+    }
     let hover = null, nb = new Set();
     let r;
     try { r = new Sigma(g, box.current, {
@@ -194,14 +206,10 @@ function Macro({ M, onClass, dark }) {
         return s === hover || t === hover ? { ...a, color: dark ? 'rgba(240,240,240,0.55)' : 'rgba(18,18,18,0.45)', size: Math.max(1, a.size), zIndex: 1 } : { ...a, hidden: true };
       },
     }); } catch (e) { setFail(String(e && e.message || e)); return; }
-    setFail(null);
     r.on('enterNode', ({ node }) => { hover = node; nb = new Set(g.neighbors(node)); r.refresh({ skipIndexation: true }); });
     r.on('leaveNode', () => { hover = null; nb = new Set(); r.refresh({ skipIndexation: true }); });
-    r.on('clickNode', ({ node }) => {
-      const full = g.getNodeAttribute(node, 'full');
-      if (level === 'package') { setLevel('class'); setFind(full + '.'); } else onClass(full);
-    });
-    sig.current = { r, g };
+    r.on('clickNode', ({ node }) => click(node));
+    sig.current = { g, focus: (n, ratio) => { const p = r.getNodeDisplayData(n); if (p) r.getCamera().animate({ x: p.x, y: p.y, ratio }, { duration: 500 }); } };
     return () => { r.kill(); sig.current = null; };
   }, [level, M, dark, colorOf, onClass]);
 
@@ -211,10 +219,7 @@ function Macro({ M, onClass, dark }) {
     sig.current.g.forEachNode((n, a) => { if (out.length < 12 && a.full.toLowerCase().includes(f)) out.push([n, a.full]); });
     return out;
   }, [find, level]);
-  const focus = (n) => {
-    const { r, g } = sig.current; const p = r.getNodeDisplayData(n);
-    if (p) r.getCamera().animate({ x: p.x, y: p.y, ratio: level === 'package' ? 0.25 : 0.08 }, { duration: 500 });
-  };
+  const focus = (n) => { if (sig.current) sig.current.focus(n, level === 'package' ? 0.25 : 0.08); };
 
   return (
     <div className="macro">
@@ -226,7 +231,8 @@ function Macro({ M, onClass, dark }) {
         <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={level === 'package' ? '找 package，例如 engine.internal' : '找 class，例如 SessionImpl'} aria-label="尋找節點" />
       </div>
       {matches.length > 0 && <div className="chips">{matches.map(([n, f]) => <button key={n} onClick={() => focus(n)}>{f.replace(/^org\.hibernate\./, '')}</button>)}</div>}
-      {fail && <div className="err" role="alert"><b>這個瀏覽器無法畫出全貌圖（需要 WebGL）。</b> {fail}。呼叫鏈分頁不需要 WebGL。</div>}
+      {fail && <div className="err" role="alert"><b>全貌圖無法顯示。</b> {fail}</div>}
+      {!WEBGL && <p className="muted">這個瀏覽器沒有 WebGL，全貌圖改用 Canvas 2D 繪製，功能相同但較慢。</p>}
       <div className="sig" ref={box} />
       <div className="legend">{areas.map(([a, c]) => <span key={a}><i style={{ background: c }} />{a.replace(/^org\.hibernate\.?/, '') || '(root)'}</span>)}<span><i style={{ background: GREY }} />其他</span></div>
       <p className="muted">滑過節點看它的連線；{level === 'package' ? '點 package 進入它的 class。' : '點 class 會切到呼叫鏈視圖並列出它的方法。'}</p>

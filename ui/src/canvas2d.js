@@ -16,7 +16,7 @@ export class Canvas2D {
     this.bySize = [...ids.keys()].sort((a, b) => this.sz[b] - this.sz[a]);
     this.hover = -1; this.nb = null;
     const c = document.createElement('canvas'); c.style.width = '100%'; c.style.height = '100%'; c.style.display = 'block'; c.style.cursor = 'grab';
-    c.setAttribute('role', 'img'); c.setAttribute('aria-label', '依賴圖');
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Dependency graph');
     el.appendChild(c); this.c = c; this.ctx = c.getContext('2d');
     this.fit();
     this.ro = new ResizeObserver(() => { this.fit(true); }); this.ro.observe(el);

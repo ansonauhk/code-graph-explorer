@@ -104,7 +104,7 @@ function Micro({ D, pick, dark }) {
     if (dir !== 'in') tr = walk(D, root, 'out', depth, max, g) || tr;
     if (dir !== 'out') tr = walk(D, root, 'in', depth, max, g) || tr;
     gRef.current = g;
-    setInfo(`${g.nodes.size} 個方法、${g.edges.size} 條邊` + (tr ? `，已在 ${max} 個節點截斷` : ''));
+    setInfo(`${g.nodes.size} methods, ${g.edges.size} edges` + (tr ? `, capped at ${max} nodes` : ''));
     render(g, root);
   }, [root, dir, depth, max, D, render]);
 
@@ -113,35 +113,35 @@ function Micro({ D, pick, dark }) {
     const before = g.nodes.size;
     walk(D, id, 'out', 1, g.nodes.size + 40, g);
     walk(D, id, 'in', 1, g.nodes.size + 40, g);
-    setInfo(`${g.nodes.size} 個方法、${g.edges.size} 條邊（展開 ${D.label(id)}，新增 ${g.nodes.size - before}）`);
+    setInfo(`${g.nodes.size} methods, ${g.edges.size} edges (expanded ${D.label(id)}, ${g.nodes.size - before} added)`);
     render(g, root);
   }, [D, render, root]);
 
   return (
     <div className="micro">
       <aside>
-        <label htmlFor="q">搜尋方法</label>
-        <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="例如 SessionImpl fireMerge" autoComplete="off" />
+        <label htmlFor="q">Search methods</label>
+        <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. SessionImpl fireMerge" autoComplete="off" />
         <ul className="res">
           {results.map((i) => (
             <li key={i}><button className={i === root ? 'on' : ''} onClick={() => setRoot(i)} title={D.full(i)}>{D.label(i)}</button></li>
           ))}
-          {q && !results.length && <li className="muted">沒有符合的方法</li>}
+          {q && !results.length && <li className="muted">No matching methods</li>}
         </ul>
         <div className="ctl">
-          <label htmlFor="dir">方向</label>
+          <label htmlFor="dir">Direction</label>
           <select id="dir" value={dir} onChange={(e) => setDir(e.target.value)}>
             <option value="both">callers + callees</option>
-            <option value="in">只看 callers</option>
-            <option value="out">只看 callees</option>
+            <option value="in">Callers only</option>
+            <option value="out">Callees only</option>
           </select>
-          <label htmlFor="depth">層數</label>
+          <label htmlFor="depth">Depth</label>
           <select id="depth" value={depth} onChange={(e) => setDepth(+e.target.value)}>
             {[1, 2, 3].map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
         </div>
-        <p className="muted">{root == null ? '選一個方法開始。' : info}</p>
-        <p className="muted">點節點可再展開一層。虛線是經由介面或父類別的動態分派。</p>
+        <p className="muted">{root == null ? 'Pick a method to start.' : info}</p>
+        <p className="muted">Click a node to expand one more hop. Dashed edges are dynamic dispatch through an interface or superclass.</p>
       </aside>
       <div className="flow">
         <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} colorMode={dark ? 'dark' : 'light'}
@@ -224,18 +224,18 @@ function Macro({ M, onClass, dark }) {
   return (
     <div className="macro">
       <div className="bar">
-        <div className="seg" role="group" aria-label="層級">
-          <button className={level === 'package' ? 'on' : ''} onClick={() => setLevel('package')}>Package（{M.packages.length}）</button>
-          <button className={level === 'class' ? 'on' : ''} onClick={() => setLevel('class')}>Class（{M.classes.length.toLocaleString()}）</button>
+        <div className="seg" role="group" aria-label="Level">
+          <button className={level === 'package' ? 'on' : ''} onClick={() => setLevel('package')}>Package ({M.packages.length})</button>
+          <button className={level === 'class' ? 'on' : ''} onClick={() => setLevel('class')}>Class ({M.classes.length.toLocaleString('en-US')})</button>
         </div>
-        <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={level === 'package' ? '找 package，例如 engine.internal' : '找 class，例如 SessionImpl'} aria-label="尋找節點" />
+        <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={level === 'package' ? 'Find a package, e.g. engine.internal' : 'Find a class, e.g. SessionImpl'} aria-label="Find a node" />
       </div>
       {matches.length > 0 && <div className="chips">{matches.map(([n, f]) => <button key={n} onClick={() => focus(n)}>{f.replace(/^org\.hibernate\./, '')}</button>)}</div>}
-      {fail && <div className="err" role="alert"><b>全貌圖無法顯示。</b> {fail}</div>}
-      {!WEBGL && <p className="muted">這個瀏覽器沒有 WebGL，全貌圖改用 Canvas 2D 繪製，功能相同但較慢。</p>}
+      {fail && <div className="err" role="alert"><b>The overview graph could not be shown.</b> {fail}</div>}
+      {!WEBGL && <p className="muted">This browser has no WebGL, so the overview is drawn with Canvas 2D. It works the same but is slower.</p>}
       <div className="sig" ref={box} />
-      <div className="legend">{areas.map(([a, c]) => <span key={a}><i style={{ background: c }} />{a.replace(/^org\.hibernate\.?/, '') || '(root)'}</span>)}<span><i style={{ background: GREY }} />其他</span></div>
-      <p className="muted">滑過節點看它的連線；{level === 'package' ? '點 package 進入它的 class。' : '點 class 會切到呼叫鏈視圖並列出它的方法。'}</p>
+      <div className="legend">{areas.map(([a, c]) => <span key={a}><i style={{ background: c }} />{a.replace(/^org\.hibernate\.?/, '') || '(root)'}</span>)}<span><i style={{ background: GREY }} />Other</span></div>
+      <p className="muted">Hover a node to see its links. {level === 'package' ? 'Click a package to open its classes.' : 'Click a class to switch to the call chain view with its methods listed.'}</p>
     </div>
   );
 }
@@ -246,7 +246,7 @@ class Guard extends React.Component {
   componentDidUpdate(prev) { if (prev.view !== this.props.view && this.state.err) this.setState({ err: null }); }
   render() {
     if (!this.state.err) return this.props.children;
-    return <div className="err" role="alert"><b>這個視圖無法顯示。</b> {String(this.state.err && this.state.err.message || this.state.err)}</div>;
+    return <div className="err" role="alert"><b>This view could not be shown.</b> {String(this.state.err && this.state.err.message || this.state.err)}</div>;
   }
 }
 
@@ -263,8 +263,8 @@ function App({ M, D }) {
   return (
     <>
       <nav className="tabs">
-        <a href="#macro" className={view === 'macro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('macro'); }}>全貌：package 與 class</a>
-        <a href="#micro" className={view === 'micro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('micro'); }}>呼叫鏈：方法的 N-hop</a>
+        <a href="#macro" className={view === 'macro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('macro'); }}>Overview: packages and classes</a>
+        <a href="#micro" className={view === 'micro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('micro'); }}>Call chain: N-hop from a method</a>
       </nav>
       <Guard view={view}>{view === 'macro' ? <Macro M={M} onClass={onClass} dark={dark} /> : <ReactFlowProvider><Micro D={D} pick={pick} dark={dark} /></ReactFlowProvider>}</Guard>
     </>
@@ -275,10 +275,10 @@ function App({ M, D }) {
   const st = $('#status');
   try {
     let a = 0, b = 0;
-    const show = () => { st.textContent = `載入圖資料 ${((a + b) / 1048576).toFixed(1)} MB…`; };
+    const show = () => { st.textContent = `Loading graph data ${((a + b) / 1048576).toFixed(1)} MB…`; };
     const [M, raw] = await Promise.all([load('data/macro.json', (n) => { a = n; show(); }), load('data/micro.json', (n) => { b = n; show(); })]);
     const D = prepMicro(raw);
     st.remove();
     createRoot($('#app')).render(<App M={M} D={D} />);
-  } catch (e) { st.textContent = '圖資料載入失敗：' + e.message; }
+  } catch (e) { st.textContent = 'Could not load graph data: ' + e.message; }
 })();

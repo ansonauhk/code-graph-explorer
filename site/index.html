@@ -42,7 +42,8 @@ input,select{font:inherit;font-size:14px;color:var(--ink);background:var(--card)
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .muted{color:var(--muted);font-size:13px}
-.micro{display:grid;grid-template-columns:290px 1fr;gap:12px;height:680px}
+.micro{display:grid;grid-template-columns:290px minmax(0,1fr);gap:12px;height:680px}
+.micro>*{min-width:0}
 .micro aside{display:flex;flex-direction:column;gap:6px;min-height:0}
 .micro aside label{font-size:13px;font-weight:600;color:var(--sub)}
 .res{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:120px;border:1px solid var(--line);background:var(--card)}
@@ -71,8 +72,8 @@ code{overflow-wrap:anywhere}
 .selbar .go{background:var(--slate);border-color:var(--slate);color:#fff;white-space:nowrap}
 .selbar .x{padding:6px 10px;font-size:18px;line-height:1}
 .sig,.flow{touch-action:none;-webkit-user-select:none;user-select:none}
-@media (max-width:820px){.micro{grid-template-columns:1fr;height:auto}.flow{height:72vh;min-height:420px}.cols{grid-template-columns:1fr}.sig{height:62vh;min-height:360px}.res{flex:none;max-height:220px}}
-@media (max-width:820px),(pointer:coarse){input,select{font-size:16px}.seg button{padding:10px 14px}.chips button{padding:8px 10px}.res button{padding:10px 12px;font-size:14px}.theme{padding:8px 12px}.react-flow__controls-button{width:34px;height:34px}}
+@media (max-width:820px){.micro{grid-template-columns:minmax(0,1fr);height:auto}.flow{height:72vh;min-height:420px}.cols{grid-template-columns:1fr}.sig{height:62vh;min-height:360px}.res{flex:none;max-height:220px}}
+@media (max-width:820px),(pointer:coarse){input,select{font-size:16px}.seg button{padding:10px 14px}.chips button{padding:8px 10px}.res button{padding:10px 12px;font-size:14px;white-space:normal;overflow-wrap:anywhere}.theme{padding:8px 12px}.react-flow__controls-button{width:34px;height:34px}}
 @media (max-width:600px){header,main,footer{padding-left:14px;padding-right:14px}header{padding-top:18px}.theme{float:none;display:block;margin:0 0 10px auto}.tabs a{flex:1;text-align:center;padding:12px 6px}.tsub{display:none}.bar input{min-width:0;flex-basis:100%}.stats b{font-size:20px}.stats div{padding:10px 12px}h2{font-size:21px;margin-top:30px}th,td{padding:6px 8px;font-size:13px}.legend{font-size:12px;gap:4px 12px}}
 </style>
 </head>

@@ -63,7 +63,17 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
   .err{border:1px solid var(--red);border-left-width:4px;padding:10px 14px;margin:8px 0;background:var(--card);font-size:14px}
 footer{padding:30px 20px 50px;color:var(--muted);font-size:13px}
-@media (max-width:820px){.micro{grid-template-columns:1fr;height:auto}.flow{height:560px}.cols{grid-template-columns:1fr}.sig{height:480px}}
+code{overflow-wrap:anywhere}
+.cols>div{min-width:0;overflow-x:auto}
+.selbar{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-left:4px solid var(--red);background:var(--card);font-size:14px}
+.selbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.selbar button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;cursor:pointer}
+.selbar .go{background:var(--slate);border-color:var(--slate);color:#fff;white-space:nowrap}
+.selbar .x{padding:6px 10px;font-size:18px;line-height:1}
+.sig,.flow{touch-action:none;-webkit-user-select:none;user-select:none}
+@media (max-width:820px){.micro{grid-template-columns:1fr;height:auto}.flow{height:72vh;min-height:420px}.cols{grid-template-columns:1fr}.sig{height:62vh;min-height:360px}.res{flex:none;max-height:220px}}
+@media (max-width:820px),(pointer:coarse){input,select{font-size:16px}.seg button{padding:10px 14px}.chips button{padding:8px 10px}.res button{padding:10px 12px;font-size:14px}.theme{padding:8px 12px}.react-flow__controls-button{width:34px;height:34px}}
+@media (max-width:600px){header,main,footer{padding-left:14px;padding-right:14px}header{padding-top:18px}.theme{float:none;display:block;margin:0 0 10px auto}.tabs a{flex:1;text-align:center;padding:12px 6px}.tsub{display:none}.bar input{min-width:0;flex-basis:100%}.stats b{font-size:20px}.stats div{padding:10px 12px}h2{font-size:21px;margin-top:30px}th,td{padding:6px 8px;font-size:13px}.legend{font-size:12px;gap:4px 12px}}
 </style>
 </head>
 <body>
@@ -130,6 +140,6 @@ footer{padding:30px 20px 50px;color:var(--muted);font-size:13px}
 document.getElementById('theme').onclick=function(){var d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem(k,r.dataset.theme)}catch(e){}}})();
 </script>
 <script>addEventListener("error",function(e){var b=document.getElementById("jserr");b.hidden=false;b.textContent="Page error: "+(e.message||e.error);});addEventListener("unhandledrejection",function(e){var b=document.getElementById("jserr");b.hidden=false;b.textContent="Page error: "+(e.reason&&e.reason.message||e.reason);});</script>
-<script src="app.js?v=d8919dba1b"></script>
+<script src="app.js?v=212d8a691c"></script>
 </body>
 </html>

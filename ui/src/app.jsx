@@ -72,6 +72,11 @@ function Micro({ D, pick, dark }) {
   const [edges, setEdges] = useState([]);
   const [info, setInfo] = useState('');
   const gRef = useRef(null);
+  const flowBox = useRef(null);
+  const choose = (i) => {
+    setRoot(i);
+    if (matchMedia('(max-width: 820px)').matches) setTimeout(() => flowBox.current && flowBox.current.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  };
 
   useEffect(() => {
     if (pick) { setQ(pick.q); if (pick.root != null) setRoot(pick.root); }
@@ -124,7 +129,7 @@ function Micro({ D, pick, dark }) {
         <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. SessionImpl fireMerge" autoComplete="off" />
         <ul className="res">
           {results.map((i) => (
-            <li key={i}><button className={i === root ? 'on' : ''} onClick={() => setRoot(i)} title={D.full(i)}>{D.label(i)}</button></li>
+            <li key={i}><button className={i === root ? 'on' : ''} onClick={() => choose(i)} title={D.full(i)}>{D.label(i)}</button></li>
           ))}
           {q && !results.length && <li className="muted">No matching methods</li>}
         </ul>
@@ -141,9 +146,9 @@ function Micro({ D, pick, dark }) {
           </select>
         </div>
         <p className="muted">{root == null ? 'Pick a method to start.' : info}</p>
-        <p className="muted">Click a node to expand one more hop. Dashed edges are dynamic dispatch through an interface or superclass.</p>
+        <p className="muted">Click or tap a node to expand one more hop. Pinch or use the + and − buttons to zoom. Dashed edges are dynamic dispatch through an interface or superclass.</p>
       </aside>
-      <div className="flow">
+      <div className="flow" ref={flowBox}>
         <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} colorMode={dark ? 'dark' : 'light'}
           onNodeClick={(_, n) => expand(n.data.id)} nodesDraggable={true} minZoom={0.1} proOptions={{ hideAttribution: false }}>
           <Background gap={24} />
@@ -161,6 +166,15 @@ function Macro({ M, onClass, dark }) {
   const [find, setFind] = useState('');
   const sig = useRef(null);
   const [fail, setFail] = useState(null);
+  const [sel, setSel] = useState(null);
+  const selRef = useRef(null);
+  selRef.current = sel;
+  const open = useCallback((full) => {
+    setSel(null);
+    if (level === 'package') { setLevel('class'); setFind(full + '.'); } else onClass(full);
+  }, [level, onClass]);
+  const openRef = useRef(open);
+  openRef.current = open;
   const areas = useMemo(() => {
     const cnt = new Map();
     M.packages.forEach(([, size, area]) => cnt.set(area, (cnt.get(area) || 0) + size));
@@ -179,17 +193,22 @@ function Macro({ M, onClass, dark }) {
       M.classes.forEach(([name, p, size], i) => g.addNode('c' + i, { x: M.classPos[i][0], y: M.classPos[i][1], size: 1.5 + Math.sqrt(size) * 0.7, color: colorOf(M.packages[p][2]), label: name.slice(name.lastIndexOf('.') + 1), full: name }));
       M.classEdges.forEach(([a, b, n]) => g.addEdge('c' + a, 'c' + b, { size: 0.4, color: edgeCol }));
     }
-    const click = (node) => {
-      const full = g.getNodeAttribute(node, 'full');
-      if (level === 'package') { setLevel('class'); setFind(full + '.'); } else onClass(full);
+    const click = (node) => openRef.current(g.getNodeAttribute(node, 'full'));
+    // Touch: first tap selects and highlights, a second tap on the same node opens it.
+    const tap = (node) => {
+      const cur = selRef.current;
+      if (node != null && cur && cur.node === node) { click(node); return; }
+      setSel(node == null ? null : { node, full: g.getNodeAttribute(node, 'full') });
+      if (sig.current) sig.current.highlight(node);
     };
+    setSel(null);
     setFail(null);
     if (!WEBGL) {
-      const c2 = new Canvas2D(g, box.current, { dark, onClick: click, labelMin: level === 'package' ? 7 : 9 });
-      sig.current = { g, focus: (n, ratio) => c2.focus(n, 1 / ratio) };
+      const c2 = new Canvas2D(g, box.current, { dark, onClick: click, onTap: tap, labelMin: level === 'package' ? 7 : 9 });
+      sig.current = { g, focus: (n, ratio) => c2.focus(n, 1 / ratio), highlight: (n) => c2.highlight(n) };
       return () => { c2.kill(); sig.current = null; };
     }
-    let hover = null, nb = new Set();
+    let hover = null, nb = new Set(), pinned = false;
     let r;
     try { r = new Sigma(g, box.current, {
       hideEdgesOnMove: true, labelRenderedSizeThreshold: level === 'package' ? 7 : 9, labelColor: { color: ink }, labelFont: 'Inter, system-ui, sans-serif', labelSize: 12, zIndex: true,
@@ -199,17 +218,29 @@ function Macro({ M, onClass, dark }) {
         ctx.beginPath(); ctx.rect(d.x + d.size + 4, d.y - 12, w + 14, 24); ctx.fill(); ctx.stroke();
         ctx.fillStyle = ink; ctx.fillText(t, d.x + d.size + 11, d.y + 5);
       },
-      nodeReducer: (n, a) => (hover && n !== hover && !nb.has(n) ? { ...a, color: dark ? '#2b383f' : '#dde4e8', label: '', zIndex: 0 } : { ...a, zIndex: 1 }),
+      nodeReducer: (n, a) => (hover && n !== hover && !nb.has(n) ? { ...a, color: dark ? '#2b383f' : '#dde4e8', label: '', zIndex: 0 } : n === hover ? { ...a, highlighted: true, zIndex: 2 } : { ...a, zIndex: 1 }),
       edgeReducer: (e, a) => {
         if (!hover) return a;
         const [s, t] = g.extremities(e);
         return s === hover || t === hover ? { ...a, color: dark ? 'rgba(240,240,240,0.55)' : 'rgba(18,18,18,0.45)', size: Math.max(1, a.size), zIndex: 1 } : { ...a, hidden: true };
       },
     }); } catch (e) { setFail(String(e && e.message || e)); return; }
-    r.on('enterNode', ({ node }) => { hover = node; nb = new Set(g.neighbors(node)); r.refresh({ skipIndexation: true }); });
-    r.on('leaveNode', () => { hover = null; nb = new Set(); r.refresh({ skipIndexation: true }); });
-    r.on('clickNode', ({ node }) => click(node));
-    sig.current = { g, focus: (n, ratio) => { const p = r.getNodeDisplayData(n); if (p) r.getCamera().animate({ x: p.x, y: p.y, ratio }, { duration: 500 }); } };
+    const setHover = (n) => { hover = n; nb = n == null ? new Set() : new Set(g.neighbors(n)); r.refresh({ skipIndexation: true }); };
+    const isTouch = (ev) => { const o = ev && ev.original; return !!o && ((o.type || '').startsWith('touch') || o.pointerType === 'touch'); };
+    const nearest = (x, y, max) => {
+      let best = null, bd = max * max;
+      g.forEachNode((n) => { const d = r.getNodeDisplayData(n); if (!d) return; const v = r.framedGraphToViewport(d); const dd = (v.x - x) ** 2 + (v.y - y) ** 2; if (dd < bd) { bd = dd; best = n; } });
+      return best;
+    };
+    r.on('enterNode', ({ node }) => { if (!pinned) setHover(node); });
+    r.on('leaveNode', () => { if (!pinned) setHover(null); });
+    r.on('clickNode', ({ node, event }) => (isTouch(event) ? tap(node) : click(node)));
+    r.on('clickStage', ({ event }) => { if (isTouch(event)) tap(nearest(event.x, event.y, 22)); else if (pinned) tap(null); });
+    sig.current = {
+      g,
+      highlight: (n) => { pinned = n != null; setHover(n); },
+      focus: (n, ratio) => { pinned = true; setHover(n); const p = r.getNodeDisplayData(n); if (p) r.getCamera().animate({ x: p.x, y: p.y, ratio }, { duration: 500 }); },
+    };
     return () => { r.kill(); sig.current = null; };
   }, [level, M, dark, colorOf, onClass]);
 
@@ -219,7 +250,7 @@ function Macro({ M, onClass, dark }) {
     sig.current.g.forEachNode((n, a) => { if (out.length < 12 && a.full.toLowerCase().includes(f)) out.push([n, a.full]); });
     return out;
   }, [find, level]);
-  const focus = (n) => { if (sig.current) sig.current.focus(n, level === 'package' ? 0.25 : 0.08); };
+  const focus = (n) => { if (!sig.current) return; setSel({ node: n, full: sig.current.g.getNodeAttribute(n, 'full') }); sig.current.focus(n, level === 'package' ? 0.3 : 0.15); };
 
   return (
     <div className="macro">
@@ -234,8 +265,15 @@ function Macro({ M, onClass, dark }) {
       {fail && <div className="err" role="alert"><b>The overview graph could not be shown.</b> {fail}</div>}
       {!WEBGL && <p className="muted">This browser has no WebGL, so the overview is drawn with Canvas 2D. It works the same but is slower.</p>}
       <div className="sig" ref={box} />
+      {sel && (
+        <div className="selbar">
+          <span title={sel.full}>{sel.full.replace(/^org\.hibernate\./, '')}</span>
+          <button className="go" onClick={() => open(sel.full)}>{level === 'package' ? 'Show its classes' : 'Open call chain'}</button>
+          <button className="x" aria-label="Clear selection" onClick={() => { setSel(null); if (sig.current) sig.current.highlight(null); }}>×</button>
+        </div>
+      )}
       <div className="legend">{areas.map(([a, c]) => <span key={a}><i style={{ background: c }} />{a.replace(/^org\.hibernate\.?/, '') || '(root)'}</span>)}<span><i style={{ background: GREY }} />Other</span></div>
-      <p className="muted">Hover a node to see its links. {level === 'package' ? 'Click a package to open its classes.' : 'Click a class to switch to the call chain view with its methods listed.'}</p>
+      <p className="muted">Hover or tap a node to see its links. Drag to pan; pinch or scroll to zoom. {level === 'package' ? 'Click a package, or tap it twice, to open its classes.' : 'Click a class, or tap it twice, to list its methods in the call chain view.'}</p>
     </div>
   );
 }
@@ -263,8 +301,8 @@ function App({ M, D }) {
   return (
     <>
       <nav className="tabs">
-        <a href="#macro" className={view === 'macro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('macro'); }}>Overview: packages and classes</a>
-        <a href="#micro" className={view === 'micro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('micro'); }}>Call chain: N-hop from a method</a>
+        <a href="#macro" className={view === 'macro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('macro'); }}>Overview<span className="tsub">: packages and classes</span></a>
+        <a href="#micro" className={view === 'micro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('micro'); }}>Call chain<span className="tsub">: N-hop from a method</span></a>
       </nav>
       <Guard view={view}>{view === 'macro' ? <Macro M={M} onClass={onClass} dark={dark} /> : <ReactFlowProvider><Micro D={D} pick={pick} dark={dark} /></ReactFlowProvider>}</Guard>
     </>

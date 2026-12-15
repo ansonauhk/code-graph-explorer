@@ -5,8 +5,8 @@ export function hasWebGL() {
 }
 
 export class Canvas2D {
-  constructor(g, el, { dark, onClick, labelMin = 7 }) {
-    this.g = g; this.el = el; this.dark = dark; this.onClick = onClick; this.labelMin = labelMin;
+  constructor(g, el, { dark, onClick, onTap, labelMin = 7 }) {
+    this.g = g; this.el = el; this.dark = dark; this.onClick = onClick; this.onTap = onTap || (() => {}); this.labelMin = labelMin;
     const ids = g.nodes(); this.ids = ids; const n = ids.length;
     this.idx = new Map(ids.map((id, i) => [id, i]));
     this.xs = new Float64Array(n); this.ys = new Float64Array(n); this.sz = new Float64Array(n);
@@ -20,27 +20,62 @@ export class Canvas2D {
     el.appendChild(c); this.c = c; this.ctx = c.getContext('2d');
     this.fit();
     this.ro = new ResizeObserver(() => { this.fit(true); }); this.ro.observe(el);
-    let drag = null;
+    // Mouse: drag pans, wheel zooms, hover highlights, click opens.
+    // Touch/pen: one finger pans, two fingers pinch-zoom, a tap selects (onTap).
+    let drag = null, pinch = null;
+    const pts = new Map();
+    const pos = (ev) => { const b = c.getBoundingClientRect(); return { x: ev.clientX - b.left, y: ev.clientY - b.top }; };
+    c.style.touchAction = 'none';
     this.onWheel = (ev) => { ev.preventDefault(); const f = Math.exp(-ev.deltaY * 0.0015); this.zoomAt(ev.offsetX, ev.offsetY, f); };
-    this.onDown = (ev) => { drag = { x: ev.clientX, y: ev.clientY, cx: this.cam.x, cy: this.cam.y, moved: false }; c.setPointerCapture(ev.pointerId); c.style.cursor = 'grabbing'; };
-    this.onMove = (ev) => {
-      if (drag) {
-        const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
-        if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-        this.cam.x = drag.cx - dx / this.cam.k; this.cam.y = drag.cy - dy / this.cam.k; this.draw(); return;
+    this.onDown = (ev) => {
+      const p = pos(ev); pts.set(ev.pointerId, p);
+      try { c.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+        if (drag) drag.moved = true;
+        return;
       }
-      const h = this.pick(ev.offsetX, ev.offsetY);
-      if (h !== this.hover) { this.hover = h; this.nb = h < 0 ? null : new Set(this.g.neighbors(this.ids[h]).map((x) => this.idx.get(x))); c.style.cursor = h < 0 ? 'grab' : 'pointer'; this.draw(); }
+      if (pts.size === 1) { drag = { x: p.x, y: p.y, cx: this.cam.x, cy: this.cam.y, moved: false, touch: ev.pointerType !== 'mouse' }; c.style.cursor = 'grabbing'; }
+    };
+    this.onMove = (ev) => {
+      if (pts.has(ev.pointerId)) pts.set(ev.pointerId, pos(ev));
+      if (pinch && pts.size >= 2) {
+        const [a, b] = [...pts.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        this.cam.x -= (mx - pinch.mx) / this.cam.k; this.cam.y -= (my - pinch.my) / this.cam.k;
+        this.zoomAt(mx, my, d / pinch.d);
+        pinch = { d, mx, my }; return;
+      }
+      if (drag && pts.has(ev.pointerId)) {
+        const p = pos(ev), dx = p.x - drag.x, dy = p.y - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > (drag.touch ? 8 : 4)) drag.moved = true;
+        if (drag.moved) { this.cam.x = drag.cx - dx / this.cam.k; this.cam.y = drag.cy - dy / this.cam.k; this.draw(); }
+        return;
+      }
+      if (ev.pointerType !== 'mouse') return;
+      const h = this.pick(ev.offsetX, ev.offsetY, 0);
+      if (h !== this.hover) { this.setHover(h); c.style.cursor = h < 0 ? 'grab' : 'pointer'; }
     };
     this.onUp = (ev) => {
-      const d = drag; drag = null; c.style.cursor = this.hover < 0 ? 'grab' : 'pointer';
-      if (d && !d.moved) { const h = this.pick(ev.offsetX, ev.offsetY); if (h >= 0) this.onClick(this.ids[h]); }
+      const p = pos(ev); pts.delete(ev.pointerId);
+      if (pts.size === 1) { // one finger left after a pinch: keep panning from here
+        const q = [...pts.values()][0]; pinch = null; drag = { x: q.x, y: q.y, cx: this.cam.x, cy: this.cam.y, moved: true, touch: true }; return;
+      }
+      if (pts.size > 0) return;
+      const d = drag; drag = null; pinch = null; c.style.cursor = this.hover < 0 ? 'grab' : 'pointer';
+      if (!d || d.moved) return;
+      if (d.touch) { const h = this.pick(p.x, p.y, 14); this.onTap(h >= 0 ? this.ids[h] : null); return; }
+      const h = this.pick(p.x, p.y, 0); if (h >= 0) this.onClick(this.ids[h]);
     };
-    this.onLeave = () => { if (!drag && this.hover >= 0) { this.hover = -1; this.nb = null; this.draw(); } };
+    this.onCancel = (ev) => { pts.delete(ev.pointerId); if (!pts.size) { drag = null; pinch = null; } };
+    this.onLeave = (ev) => { if (ev.pointerType === 'mouse' && !drag && this.hover >= 0 && !this.pinned) this.setHover(-1); };
     c.addEventListener('wheel', this.onWheel, { passive: false });
     c.addEventListener('pointerdown', this.onDown); c.addEventListener('pointermove', this.onMove);
-    c.addEventListener('pointerup', this.onUp); c.addEventListener('pointerleave', this.onLeave);
+    c.addEventListener('pointerup', this.onUp); c.addEventListener('pointercancel', this.onCancel); c.addEventListener('pointerleave', this.onLeave);
   }
+  setHover(h) { this.hover = h; this.nb = h < 0 ? null : new Set(this.g.neighbors(this.ids[h]).map((x) => this.idx.get(x))); this.draw(); }
+  highlight(id) { const i = id == null ? -1 : this.idx.get(id); this.pinned = i >= 0; this.setHover(i == null ? -1 : i); }
   fit(keep) {
     const w = this.el.clientWidth || 600, h = this.el.clientHeight || 400, dpr = window.devicePixelRatio || 1;
     this.w = w; this.h = h; this.c.width = w * dpr; this.c.height = h * dpr; this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -57,13 +92,13 @@ export class Canvas2D {
     const wx = this.cam.x + (sx - this.w / 2) / this.cam.k, wy = this.cam.y + (sy - this.h / 2) / this.cam.k;
     this.cam.k = k; this.cam.x = wx - (sx - this.w / 2) / k; this.cam.y = wy - (sy - this.h / 2) / k; this.draw();
   }
-  focus(id, zoom) { const i = this.idx.get(id); if (i == null) return; this.cam = { x: this.xs[i], y: this.ys[i], k: this.k0 * zoom }; this.hover = i; this.nb = new Set(this.g.neighbors(id).map((x) => this.idx.get(x))); this.draw(); }
+  focus(id, zoom) { const i = this.idx.get(id); if (i == null) return; this.cam = { x: this.xs[i], y: this.ys[i], k: this.k0 * zoom }; this.pinned = true; this.setHover(i); }
   sx(i) { return (this.xs[i] - this.cam.x) * this.cam.k + this.w / 2; }
   sy(i) { return (this.ys[i] - this.cam.y) * this.cam.k + this.h / 2; }
   r(i) { return Math.max(1.2, this.sz[i] * Math.sqrt(this.cam.k / this.k0)); }
-  pick(mx, my) {
+  pick(mx, my, extra = 0) {
     let best = -1, bd = Infinity;
-    for (let i = 0; i < this.xs.length; i++) { const dx = this.sx(i) - mx, dy = this.sy(i) - my, d = dx * dx + dy * dy, rr = this.r(i) + 4; if (d < rr * rr && d < bd) { bd = d; best = i; } }
+    for (let i = 0; i < this.xs.length; i++) { const dx = this.sx(i) - mx, dy = this.sy(i) - my, d = dx * dx + dy * dy, rr = this.r(i) + 4 + extra; if (d < rr * rr && d < bd) { bd = d; best = i; } }
     return best;
   }
   draw() {
@@ -102,8 +137,11 @@ export class Canvas2D {
       ctx.fillText(this.lab[i], x, y);
     }
     if (hv >= 0) {
-      const t = this.full[hv], x = this.sx(hv) + this.r(hv) + 4, y = this.sy(hv);
+      const t = this.full[hv]; let y = this.sy(hv);
       ctx.font = '600 13px Inter, system-ui, sans-serif'; const w = ctx.measureText(t).width;
+      let x = this.sx(hv) + this.r(hv) + 4;
+      if (x + w + 14 > this.w - 4) x = Math.max(4, Math.min(this.sx(hv) - this.r(hv) - 4 - (w + 14), this.w - w - 18));
+      y = Math.max(14, Math.min(this.h - 14, y));
       ctx.fillStyle = dark ? '#1c2a31' : '#ffffff'; ctx.strokeStyle = dark ? '#3b4f59' : '#c9d6dc'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.rect(x, y - 12, w + 14, 24); ctx.fill(); ctx.stroke();
       ctx.fillStyle = ink; ctx.fillText(t, x + 7, y);
@@ -112,7 +150,7 @@ export class Canvas2D {
   kill() {
     cancelAnimationFrame(this.raf); this.ro.disconnect();
     const c = this.c; c.removeEventListener('wheel', this.onWheel); c.removeEventListener('pointerdown', this.onDown);
-    c.removeEventListener('pointermove', this.onMove); c.removeEventListener('pointerup', this.onUp); c.removeEventListener('pointerleave', this.onLeave);
+    c.removeEventListener('pointermove', this.onMove); c.removeEventListener('pointerup', this.onUp); c.removeEventListener('pointercancel', this.onCancel); c.removeEventListener('pointerleave', this.onLeave);
     c.remove();
   }
 }

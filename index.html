@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=74440ccb3f">
 <style>
 :root{--bg:#fff;--ink:#121212;--sub:#4a5358;--muted:#6b757a;--red:#e3120b;--slate:#2e6f8e;--panel:#e3ecf0;--line:#d3dde2;--card:#fff;color-scheme:light}
 [data-theme=dark]{--bg:#10191e;--ink:#e8edf0;--sub:#b5c1c7;--muted:#8d9aa1;--red:#ff4a3d;--slate:#6fb0cf;--panel:#18262d;--line:#2a3a42;--card:#142026;color-scheme:dark}
@@ -130,6 +130,6 @@ footer{padding:30px 20px 50px;color:var(--muted);font-size:13px}
 document.getElementById('theme').onclick=function(){var d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem(k,r.dataset.theme)}catch(e){}}})();
 </script>
 <script>addEventListener("error",function(e){var b=document.getElementById("jserr");b.hidden=false;b.textContent="頁面發生錯誤："+(e.message||e.error);});addEventListener("unhandledrejection",function(e){var b=document.getElementById("jserr");b.hidden=false;b.textContent="頁面發生錯誤："+(e.reason&&e.reason.message||e.reason);});</script>
-<script src="app.js"></script>
+<script src="app.js?v=74440ccb3f"></script>
 </body>
 </html>

@@ -105,7 +105,7 @@ function Micro({ D, pick, openSrc, dark }) {
     return r.slice(0, 40);
   }, [q, D]);
 
-  const render = useCallback(async (g, focus, animate) => {
+  const render = useCallback(async (g, focus, animate, center) => {
     const ns = await layout(D, g, focus, openSrc);
     const es = [...g.edges.values()].map((e) => ({
       id: e.s + '>' + e.t, source: String(e.s), target: String(e.t), type: 'default',
@@ -114,7 +114,16 @@ function Micro({ D, pick, openSrc, dark }) {
     }));
     if (animate) { setAnim(true); setTimeout(() => setAnim(false), 420); }
     setNodes(ns); setEdges(es);
-    requestAnimationFrame(() => rf.fitView({ padding: 0.12, duration: 350 }));
+    // Fit the whole chain when it stays readable; otherwise centre the method of interest at a legible zoom.
+    requestAnimationFrame(() => {
+      const box = flowBox.current; if (!box || !ns.length) return;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const n of ns) { x0 = Math.min(x0, n.position.x); y0 = Math.min(y0, n.position.y); x1 = Math.max(x1, n.position.x + n.data.w); y1 = Math.max(y1, n.position.y + 44); }
+      const fit = Math.min(box.clientWidth / ((x1 - x0) * 1.12), box.clientHeight / ((y1 - y0) * 1.12));
+      const c = ns.find((n) => n.id === String(center ?? focus));
+      if (fit >= 0.62 || !c) rf.fitView({ padding: 0.12, duration: 350, maxZoom: 1.1 });
+      else rf.setCenter(c.position.x + c.data.w / 2, c.position.y + 22, { zoom: Math.min(0.85, Math.max(0.62, fit)), duration: 350 });
+    });
   }, [D, rf, openSrc, col]);
 
   useEffect(() => {
@@ -135,7 +144,7 @@ function Micro({ D, pick, openSrc, dark }) {
     walk(D, id, 'in', 1, g.nodes.size + 40, g);
     setInfo(`${g.nodes.size} methods, ${g.edges.size} calls. Expanded ${D.label(id)}: ${g.nodes.size - before} added`);
     setHot(String(id));
-    render(g, root, true);
+    render(g, root, true, id);
   }, [D, render, root]);
 
   // Focus: the hovered (or last expanded) node, its direct callers and callees stay bright, the rest dims.

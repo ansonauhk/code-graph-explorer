@@ -107,10 +107,10 @@ export class Canvas2D {
   }
   paint() {
     const { ctx, edges, dark } = this, hv = this.hover, nb = this.nb;
-    const ink = dark ? '#e8edf0' : '#121212', dim = dark ? '#2b383f' : '#dde4e8';
+    const ink = dark ? '#e6e9f5' : '#141a2e', dim = dark ? '#1f2740' : '#e1e5f0';
     ctx.clearRect(0, 0, this.w, this.h);
     ctx.lineWidth = hv >= 0 ? 1 : 0.6;
-    ctx.strokeStyle = hv >= 0 ? (dark ? 'rgba(240,240,240,0.55)' : 'rgba(18,18,18,0.45)') : (dark ? 'rgba(200,215,225,0.08)' : 'rgba(30,50,60,0.07)');
+    ctx.strokeStyle = hv >= 0 ? (dark ? 'rgba(170,160,255,0.6)' : 'rgba(90,70,220,0.45)') : (dark ? 'rgba(150,170,255,0.07)' : 'rgba(40,50,110,0.06)');
     ctx.beginPath();
     for (let j = 0; j < edges.length; j += 2) {
       const a = edges[j], b = edges[j + 1];
@@ -122,8 +122,12 @@ export class Canvas2D {
     for (const i of order) {
       const x = this.sx(i), y = this.sy(i), r = this.r(i);
       if (x < -r || y < -r || x > this.w + r || y > this.h + r) continue;
-      ctx.fillStyle = hv >= 0 && i !== hv && !nb.has(i) ? dim : this.col[i];
+      const off = hv >= 0 && i !== hv && !nb.has(i);
+      ctx.fillStyle = off ? dim : this.col[i];
+      ctx.globalAlpha = off ? 1 : 0.92;
       ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 1;
+      if (!off && r > 3) { ctx.lineWidth = i === hv ? 2.5 : 1; ctx.strokeStyle = i === hv ? ink : dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.7)'; ctx.stroke(); }
     }
     ctx.font = '12px Inter, system-ui, sans-serif'; ctx.fillStyle = ink; ctx.textBaseline = 'middle';
     const used = new Set();
@@ -142,9 +146,9 @@ export class Canvas2D {
       let x = this.sx(hv) + this.r(hv) + 4;
       if (x + w + 14 > this.w - 4) x = Math.max(4, Math.min(this.sx(hv) - this.r(hv) - 4 - (w + 14), this.w - w - 18));
       y = Math.max(14, Math.min(this.h - 14, y));
-      ctx.fillStyle = dark ? '#1c2a31' : '#ffffff'; ctx.strokeStyle = dark ? '#3b4f59' : '#c9d6dc'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.rect(x, y - 12, w + 14, 24); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = ink; ctx.fillText(t, x + 7, y);
+      ctx.fillStyle = dark ? '#161d33' : '#ffffff'; ctx.strokeStyle = dark ? '#3a4470' : '#cdd3e6'; ctx.lineWidth = 1;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y - 13, w + 16, 26, 8); else ctx.rect(x, y - 13, w + 16, 26); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = ink; ctx.fillText(t, x + 8, y);
     }
   }
   kill() {

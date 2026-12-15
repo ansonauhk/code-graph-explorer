@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,31,125417,0,4,32,35,125419,0],"p":"hibernate-core/src/main/java/org/hibernate/exception/spi/package-info.java","s":"/**\n * An SPI for {@link org.hibernate.dialect.Dialect}-specific exception\n * interpretation and conversion.\n */\npackage org.hibernate.exception.spi;\n"}

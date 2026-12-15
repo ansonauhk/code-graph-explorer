@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,30,125786,0],"p":"hibernate-core/src/main/java/org/hibernate/internal/package-info.java","s":"/**\n * An internal package containing implementations of central Hibernate APIs,\n * mostly defined in {@link org.hibernate}.\n */\npackage org.hibernate.internal;\n"}

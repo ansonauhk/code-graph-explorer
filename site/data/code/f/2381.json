@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,29,124689,0,4,30,37,124917,0,4,38,41,124918,0],"p":"hibernate-core/src/main/java/org/hibernate/dialect/literal/spi/package-info.java","s":"/// Supported Dialect contracts for rendering SQL literals.\n///\n/// @author Steve Ebersole\n/// @since 8.0\npackage org.hibernate.dialect.literal.spi;\n"}

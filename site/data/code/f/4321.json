@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,31,126220,0,3,32,39,126280,0],"p":"hibernate-core/src/main/java/org/hibernate/persister/walking/package-info.java","s":"/**\n * Contracts used in walking a persister tree\n */\npackage org.hibernate.persister.walking;\n"}

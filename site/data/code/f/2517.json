@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,29,124689,0,3,30,41,124990,0,3,42,50,124991,0],"p":"hibernate-core/src/main/java/org/hibernate/dialect/rowsecurity/internal/package-info.java","s":"/// Internal row-level-security strategies and schema-model adapters.\n///\n/// @author Steve Ebersole\npackage org.hibernate.dialect.rowsecurity.internal;\n"}

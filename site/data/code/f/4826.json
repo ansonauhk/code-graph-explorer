@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,27,126313,0,4,28,31,126375,0],"p":"hibernate-core/src/main/java/org/hibernate/query/spi/package-info.java","s":"/**\n * Contains a range of internal abstractions for dealing with query execution,\n * query plans, query options, and query parameters.\n */\npackage org.hibernate.query.spi;\n"}

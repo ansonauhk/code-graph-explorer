@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,26,123878,0,3,27,35,124482,0,3,36,44,124491,0,3,45,53,124493,0],"p":"hibernate-core/src/main/java/org/hibernate/boot/registry/selector/internal/package-info.java","s":"/**\n * Internals for building StrategySelector\n */\npackage org.hibernate.boot.registry.selector.internal;\n"}

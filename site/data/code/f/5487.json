@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,29,126642,0,3,30,33,126653,0],"p":"hibernate-core/src/main/java/org/hibernate/service/spi/package-info.java","s":"/**\n * Defines an SPI for integrating pluggable {@linkplain org.hibernate.service.Service services}.\n */\npackage org.hibernate.service.spi;\n"}

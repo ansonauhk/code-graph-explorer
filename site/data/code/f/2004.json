@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,29,124689,0,4,30,40,124778,0,4,41,44,124779,0],"p":"hibernate-core/src/main/java/org/hibernate/dialect/constraint/spi/package-info.java","s":"/// Supported Dialect strategies for relational constraint DDL and semantics.\n///\n/// @author Steve Ebersole\n/// @since 8.0\npackage org.hibernate.dialect.constraint.spi;\n"}

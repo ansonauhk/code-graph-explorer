@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,31,125933,0,3,32,37,125982,0,3,38,44,125983,0,3,45,53,125988,0],"p":"hibernate-core/src/main/java/org/hibernate/metamodel/model/domain/internal/package-info.java","s":"/**\n * Implementation of the SPI for the runtime domain metamodel.\n */\npackage org.hibernate.metamodel.model.domain.internal;\n"}

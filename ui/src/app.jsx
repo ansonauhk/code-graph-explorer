@@ -1,14 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ReactFlow, ReactFlowProvider, Background, Controls, Handle, Position, MarkerType, useReactFlow } from '@xyflow/react';
+import { ReactFlow, ReactFlowProvider, Background, Controls, MiniMap, Handle, Position, MarkerType, useReactFlow } from '@xyflow/react';
+import { CodeExplorer, useMedia } from './code.jsx';
+import { prepIndex, getJSON } from './codedata.js';
 import '@xyflow/react/dist/style.css';
 import ELK from 'elkjs/lib/elk.bundled.js';
 import Graph from 'graphology';
 import Sigma from 'sigma';
 
 const $ = (s) => document.querySelector(s);
-const PALETTE = ['#e3120b', '#2e6f8e', '#d49b00', '#3a9b5c', '#8a4fb8', '#e0701b', '#17a2a2', '#b5447a', '#6d7f1f', '#4a6fd1'];
-const GREY = '#9aa3a8';
+const PALETTE = ['#7c5cff', '#22b8cf', '#f59f00', '#37b24d', '#f06595', '#fd7e14', '#4dabf7', '#e64980', '#94d82d', '#9775fa'];
+const GREY = '#8c96a8';
 
 function isDark() {
   const t = document.documentElement.dataset.theme;
@@ -41,11 +43,11 @@ import { Canvas2D, hasWebGL } from './canvas2d.js';
 const WEBGL = typeof document !== 'undefined' && hasWebGL();
 
 const elk = new ELK();
-async function layout(D, g, root) {
-  const children = [...g.nodes.keys()].map((id) => ({ id: String(id), width: Math.max(150, Math.min(340, 24 + 7.2 * Math.max(D.label(id).length, D.types[0] && 10))), height: 46 }));
+async function layout(D, g, root, onSrc) {
+  const children = [...g.nodes.keys()].map((id) => ({ id: String(id), width: Math.max(170, Math.min(360, 58 + 7.2 * Math.max(D.label(id).length, D.types[0] && 10))), height: 50 }));
   const edges = [...g.edges.values()].map((e, i) => ({ id: 'e' + i, sources: [String(e.s)], targets: [String(e.t)] }));
-  const res = await elk.layout({ id: 'g', layoutOptions: { 'elk.algorithm': 'layered', 'elk.direction': 'RIGHT', 'elk.layered.spacing.nodeNodeBetweenLayers': '70', 'elk.spacing.nodeNode': '14', 'elk.edgeRouting': 'SPLINES' }, children, edges });
-  return res.children.map((c) => ({ id: c.id, type: 'm', position: { x: c.x, y: c.y }, data: { id: +c.id, root: +c.id === root, label: D.label(+c.id), full: D.full(+c.id), w: c.width } }));
+  const res = await elk.layout({ id: 'g', layoutOptions: { 'elk.algorithm': 'layered', 'elk.direction': 'RIGHT', 'elk.layered.spacing.nodeNodeBetweenLayers': '80', 'elk.spacing.nodeNode': '18', 'elk.edgeRouting': 'SPLINES' }, children, edges });
+  return res.children.map((c) => ({ id: c.id, type: 'm', position: { x: c.x, y: c.y }, data: { id: +c.id, root: +c.id === root, label: D.label(+c.id), full: D.full(+c.id), w: c.width, onSrc } }));
 }
 
 function MNode({ data }) {
@@ -55,13 +57,15 @@ function MNode({ data }) {
       <Handle type="target" position={Position.Left} />
       <small>{data.label.slice(0, i)}</small>
       <b>{data.label.slice(i + 1)}</b>
+      <button className="src nodrag" title="Open source" aria-label="Open source" onClick={(e) => { e.stopPropagation(); data.onSrc(data.id); }}>{'</>'}</button>
       <Handle type="source" position={Position.Right} />
     </div>
   );
 }
 const nodeTypes = { m: MNode };
 
-function Micro({ D, pick, dark }) {
+function Micro({ D, pick, dark, openSrc }) {
+  const wideFlow = useMedia('(min-width: 900px)');
   const rf = useReactFlow();
   const [q, setQ] = useState('');
   const [root, setRoot] = useState(null);
@@ -92,15 +96,15 @@ function Micro({ D, pick, dark }) {
   }, [q, D]);
 
   const render = useCallback(async (g, focus) => {
-    const ns = await layout(D, g, focus);
+    const ns = await layout(D, g, focus, openSrc);
     const es = [...g.edges.values()].map((e) => ({
       id: e.s + '>' + e.t, source: String(e.s), target: String(e.t),
-      style: e.dyn ? { strokeDasharray: '5 4' } : undefined,
-      markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
+      animated: !!e.dyn, className: e.dyn ? 'dyn' : '',
+      markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: e.dyn ? '#f59f00' : dark ? '#7c8db5' : '#8f9bb3' },
     }));
     setNodes(ns); setEdges(es);
     requestAnimationFrame(() => rf.fitView({ padding: 0.12, duration: 300 }));
-  }, [D, rf]);
+  }, [D, rf, openSrc, dark]);
 
   useEffect(() => {
     if (root == null) return;
@@ -146,13 +150,15 @@ function Micro({ D, pick, dark }) {
           </select>
         </div>
         <p className="muted">{root == null ? 'Pick a method to start.' : info}</p>
-        <p className="muted">Click or tap a node to expand one more hop. Pinch or use the + and − buttons to zoom. Dashed edges are dynamic dispatch through an interface or superclass.</p>
+        {root != null && <button className="ghost" onClick={() => openSrc(root)}>Open {D.label(root)} in the code explorer</button>}
+        <p className="muted">Click or tap a node to expand one more hop. Pinch or use the + and − buttons to zoom. Moving dashed orange edges are dynamic dispatch through an interface or superclass. The {'</>'} button on a node opens its source.</p>
       </aside>
       <div className="flow" ref={flowBox}>
         <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} colorMode={dark ? 'dark' : 'light'}
           onNodeClick={(_, n) => expand(n.data.id)} nodesDraggable={true} minZoom={0.1} proOptions={{ hideAttribution: false }}>
-          <Background gap={24} />
+          <Background gap={22} size={1.2} />
           <Controls showInteractive={false} />
+          {wideFlow && <MiniMap pannable zoomable nodeStrokeWidth={3} nodeColor={(n) => (n.data.root ? '#7c5cff' : dark ? '#3b4766' : '#c5cde0')} maskColor={dark ? 'rgba(8,11,22,.7)' : 'rgba(240,243,250,.7)'} />}
         </ReactFlow>
       </div>
     </div>
@@ -160,7 +166,7 @@ function Micro({ D, pick, dark }) {
 }
 
 // ---------- macro: Sigma with precomputed ForceAtlas2 positions ----------
-function Macro({ M, onClass, dark }) {
+function Macro({ M, onClass, onSrcClass, dark }) {
   const box = useRef(null);
   const [level, setLevel] = useState('package');
   const [find, setFind] = useState('');
@@ -172,8 +178,8 @@ function Macro({ M, onClass, dark }) {
   selRef.current = sel;
   const open = useCallback((full) => {
     setSel(null);
-    if (level === 'package') { setLevel('class'); setFind(full + '.'); } else onClass(full);
-  }, [level, onClass]);
+    if (level === 'package') { setLevel('class'); setFind(full + '.'); } else onSrcClass(full);
+  }, [level, onSrcClass]);
   const openRef = useRef(open);
   openRef.current = open;
   const areas = useMemo(() => {
@@ -185,8 +191,8 @@ function Macro({ M, onClass, dark }) {
 
   useEffect(() => {
     const g = new Graph({ type: 'directed' });
-    const ink = dark ? '#e8edf0' : '#121212';
-    const edgeCol = dark ? 'rgba(200,215,225,0.07)' : 'rgba(30,50,60,0.06)';
+    const ink = dark ? '#e6e9f5' : '#141a2e';
+    const edgeCol = dark ? 'rgba(150,170,255,0.07)' : 'rgba(40,50,110,0.06)';
     // Node sizes are in screen pixels, so shrink them on narrow screens to keep the layout readable.
     const k = Math.min(1, Math.max(0.45, (box.current.clientWidth || 1000) / 1000));
     if (level === 'package') {
@@ -273,12 +279,13 @@ function Macro({ M, onClass, dark }) {
       {sel && (
         <div className="selbar">
           <span title={sel.full}>{sel.full.replace(/^org\.hibernate\./, '')}</span>
-          <button className="go" onClick={() => open(sel.full)}>{level === 'package' ? 'Show its classes' : 'Open call chain'}</button>
+          {level === 'class' && <button onClick={() => onClass(sel.full)}>Call chain</button>}
+          <button className="go" onClick={() => open(sel.full)}>{level === 'package' ? 'Show its classes' : 'Open source'}</button>
           <button className="x" aria-label="Clear selection" onClick={() => { setSel(null); if (sig.current) sig.current.highlight(null); }}>×</button>
         </div>
       )}
       <div className="legend">{areas.map(([a, c]) => <span key={a}><i style={{ background: c }} />{a.replace(/^org\.hibernate\.?/, '') || '(root)'}</span>)}<span><i style={{ background: GREY }} />Other</span></div>
-      <p className="muted">Hover or tap a node to see its links. Drag to pan; pinch or scroll to zoom. {level === 'package' ? 'Click a package, or tap it twice, to open its classes.' : 'Click a class, or tap it twice, to list its methods in the call chain view.'}</p>
+      <p className="muted">Hover or tap a node to see its links. Drag to pan; pinch or scroll to zoom. {level === 'package' ? 'Click a package, or tap it twice, to open its classes.' : 'Click a class, or tap it twice, to open its source in the code explorer.'}</p>
     </div>
   );
 }
@@ -293,35 +300,111 @@ class Guard extends React.Component {
   }
 }
 
-function App({ M, D }) {
+// ---------- routing ----------
+// #code/F:L~S  (file, 0-based line, selected symbol)   #code/~S   #code/t=org.hibernate.Session
+// #macro   #micro   #micro/123 (method index)   #micro/q=text
+function parseHash(h = location.hash) {
+  const nonce = Date.now() + Math.random();
+  if (h.startsWith('#macro')) return { view: 'macro', nonce };
+  if (h.startsWith('#micro')) {
+    const rest = h.slice(7);
+    if (rest.startsWith('q=')) return { view: 'micro', q: decodeURIComponent(rest.slice(2)), nonce };
+    return { view: 'micro', mi: rest && /^\d+$/.test(rest) ? +rest : null, nonce };
+  }
+  const rest = h.startsWith('#code/') ? h.slice(6) : '';
+  if (rest.startsWith('t=')) return { view: 'code', fqn: decodeURIComponent(rest.slice(2)), nonce };
+  const m = rest.match(/^(?:(\d+):(\d+))?(?:~(\d+))?$/);
+  if (!m) return { view: 'code', nonce };
+  return { view: 'code', file: m[1] != null ? +m[1] : null, line: m[2] != null ? +m[2] : 0, sym: m[3] != null ? +m[3] : null, nonce };
+}
+const codeHash = (r) => '#code/' + (r.file != null ? r.file + ':' + (r.line || 0) : '') + (r.sym != null ? '~' + r.sym : '');
+
+function findType(X, fqn) {
+  const dot = fqn.lastIndexOf('.');
+  const pkg = fqn.slice(0, dot), nm = fqn.slice(dot + 1).replace(/\$.*/, '');
+  for (let i = 0; i < X.internal; i++) if (X.S.n[i] === nm && X.cat(i) === 'type' && X.S.o[i] < 0 && X.S.pkgs[X.S.p[i]] === pkg) return i;
+  return -1;
+}
+
+function Loading({ what, bytes }) {
+  return <div className="loadbox"><div className="spin" /><p>Loading {what}{bytes ? ` · ${(bytes / 1048576).toFixed(1)} MB` : ''}</p></div>;
+}
+
+const TABS = [
+  ['code', 'Code explorer', 'search, definitions, references'],
+  ['macro', 'Overview', 'packages and classes'],
+  ['micro', 'Call chain', 'N-hop from a method'],
+];
+
+function App() {
   const dark = useDark();
-  const [view, setView] = useState(location.hash === '#micro' ? 'micro' : 'macro');
-  const [pick, setPick] = useState(() => {
+  const [route, setRoute] = useState(() => parseHash());
+  const [X, setX] = useState(null);
+  const [M, setM] = useState(null);
+  const [D, setD] = useState(null);
+  const [bytes, setBytes] = useState({});
+  const [err, setErr] = useState(null);
+  const started = useRef({});
+  useEffect(() => { const f = () => setRoute(parseHash()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  const need = (k, fn) => {
+    if (started.current[k]) return;
+    started.current[k] = true;
+    fn().catch((e) => { started.current[k] = false; setErr(String(e && e.message || e)); });
+  };
+  const view = route.view;
+  const lastCode = useRef('#code');
+  if (view === 'code' && route.file != null) lastCode.current = location.hash || '#code';
+  useEffect(() => {
+    if (view === 'code') need('x', () => load('data/code/symbols.json', (n) => setBytes((b) => ({ ...b, x: n }))).then((S) => setX(prepIndex(S))));
+    if (view === 'macro') need('m', () => load('data/macro.json', (n) => setBytes((b) => ({ ...b, m: n }))).then(setM));
+    if (view === 'micro') need('d', () => load('data/micro.json', (n) => setBytes((b) => ({ ...b, d: n }))).then((raw) => setD(prepMicro(raw))));
+  }, [view]);
+
+  // Resolve code routes that name a symbol or type but no file.
+  useEffect(() => {
+    if (view !== 'code' || !X || route.file != null) return;
+    let s = route.sym;
+    if (route.fqn) s = findType(X, route.fqn);
+    if (s == null || s < 0) s = findType(X, 'org.hibernate.Session');
+    if (s >= 0 && X.S.f[s] >= 0) history.replaceState(null, '', codeHash({ file: X.S.f[s], line: X.S.l[s], sym: s }));
+    else history.replaceState(null, '', codeHash({ file: X.S.f[findType(X, 'org.hibernate.Session')], line: 0, sym: s }));
+    setRoute(parseHash());
+  }, [view, X, route]);
+
+  const nav = useCallback((r, replace) => {
+    const h = codeHash(r);
+    if (replace) { history.replaceState(null, '', h); setRoute((p) => ({ ...parseHash(h), nonce: p.nonce, local: r.local })); return; }
+    if (location.hash === h) setRoute({ ...parseHash(h), local: r.local });
+    else { location.hash = h; if (r.local != null) setTimeout(() => setRoute((p) => ({ ...p, local: r.local })), 0); }
+  }, []);
+  const openCallChain = useCallback((mi) => { location.hash = '#micro/' + mi; }, []);
+  const openSrc = useCallback((mi) => { getJSON('micro2sym.json').then((a) => { location.hash = '#code/~' + a[mi]; }); }, []);
+  const onClass = useCallback((full) => { location.hash = '#micro/q=' + encodeURIComponent(full + '#'); }, []);
+  const onSrcClass = useCallback((full) => { location.hash = '#code/t=' + encodeURIComponent(full); }, []);
+
+  const pick = useMemo(() => {
+    if (!D || view !== 'micro') return null;
+    if (route.mi != null && route.mi < D.n) return { q: D.label(route.mi), root: route.mi };
+    if (route.q) return { q: route.q, root: null };
     const i = D.search.findIndex((s) => s === 'org.hibernate.internal.sessionimpl#firemerge()');
     return { q: 'SessionImpl fireMerge', root: i >= 0 ? i : null };
-  });
-  useEffect(() => { const f = () => setView(location.hash === '#micro' ? 'micro' : 'macro'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
-  const go = (v) => { location.hash = v; setView(v); };
-  const onClass = useCallback((full) => { setPick({ q: full + '#', root: null }); go('micro'); }, []);
+  }, [D, view, route.mi, route.q]);
+
+  let body;
+  if (err) body = <div className="err" role="alert"><b>Could not load data.</b> {err}</div>;
+  else if (view === 'code') body = X && route.file != null ? <CodeExplorer X={X} route={route} nav={nav} openCallChain={openCallChain} /> : <Loading what="the symbol index" bytes={bytes.x} />;
+  else if (view === 'macro') body = M ? <Macro M={M} onClass={onClass} onSrcClass={onSrcClass} dark={dark} /> : <Loading what="the dependency graph" bytes={bytes.m} />;
+  else body = D && pick ? <ReactFlowProvider><Micro D={D} pick={pick} dark={dark} openSrc={openSrc} /></ReactFlowProvider> : <Loading what="the call graph" bytes={bytes.d} />;
   return (
     <>
-      <nav className="tabs">
-        <a href="#macro" className={view === 'macro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('macro'); }}>Overview<span className="tsub">: packages and classes</span></a>
-        <a href="#micro" className={view === 'micro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('micro'); }}>Call chain<span className="tsub">: N-hop from a method</span></a>
+      <nav className="tabs" role="tablist">
+        {TABS.map(([k, l, sub]) => (
+          <a key={k} href={k === 'code' && view !== 'code' ? lastCode.current : '#' + k} role="tab" aria-selected={view === k} className={view === k ? 'on' : ''}>{l}<span className="tsub">{sub}</span></a>
+        ))}
       </nav>
-      <Guard view={view}>{view === 'macro' ? <Macro M={M} onClass={onClass} dark={dark} /> : <ReactFlowProvider><Micro D={D} pick={pick} dark={dark} /></ReactFlowProvider>}</Guard>
+      <Guard view={view}><div className="view" key={view}>{body}</div></Guard>
     </>
   );
 }
 
-(async () => {
-  const st = $('#status');
-  try {
-    let a = 0, b = 0;
-    const show = () => { st.textContent = `Loading graph data ${((a + b) / 1048576).toFixed(1)} MB…`; };
-    const [M, raw] = await Promise.all([load('data/macro.json', (n) => { a = n; show(); }), load('data/micro.json', (n) => { b = n; show(); })]);
-    const D = prepMicro(raw);
-    st.remove();
-    createRoot($('#app')).render(<App M={M} D={D} />);
-  } catch (e) { st.textContent = 'Could not load graph data: ' + e.message; }
-})();
+createRoot($('#app')).render(<App />);

@@ -5,6 +5,10 @@ using Hibernate ORM's `hibernate-core` module (about 910,000 lines) as the test 
 
 Live demo: https://ansonauhk.github.io/code-graph-explorer/
 
+- **Code explorer** tab: the hibernate-core source with every symbol clickable. Symbol search over classes,
+  methods, fields and packages (prefix, camel case, `Owner.member`), go to definition, find references with the
+  source line, implementations and overrides in both directions, type hierarchy, hover with signature and Javadoc,
+  a file outline and a folder browser. Data is exported from `index.scip` by `export-code/` (Go) into static shards.
 - **Overview** tab: package and class dependency graph (Sigma.js + Graphology), layout precomputed with ForceAtlas2.
 - **Call chain** tab: callers and callees of any method, 1 to 3 hops, with virtual dispatch shown as dashed edges
   (React Flow + ELK layered layout). Click a node to expand it.
@@ -17,6 +21,7 @@ dispatch rules as the SQL below. A production setup would serve these queries fr
 ```
 javac + SemanticDB plugin -> scip-java index-semanticdb -> index.scip -> ingest (Go) -> graph.db (SQLite)
                                                                               -> export.py -> JSON -> layout.mjs -> site/
+index.scip + graph.db + source tree -> export-code (Go) -> site/data/code/ (symbols.json, s/, f/)
 ```
 
 SCIP has no call edges. `ingest/` derives them: each non-local reference is attributed to the innermost

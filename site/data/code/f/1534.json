@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,26,123878,0,3,27,35,124482,0,3,36,44,124489,0],"p":"hibernate-core/src/main/java/org/hibernate/boot/registry/internal/package-info.java","s":"/**\n * The internals for building service registries.\n */\npackage org.hibernate.boot.registry.internal;\n"}

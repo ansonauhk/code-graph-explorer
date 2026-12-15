@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[5,8,11,123134,0,5,12,21,123299,0,5,22,25,126662,0,5,26,30,126740,0,5,31,39,126744,0,5,40,44,126750,0],"p":"hibernate-core/src/main/java/org/hibernate/sql/exec/internal/lock/package-info.java","s":"/**\n * Support for follow-on locking.\n *\n * @author Steve Ebersole\n */\npackage org.hibernate.sql.exec.internal.lock;\n"}

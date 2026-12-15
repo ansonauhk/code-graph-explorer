@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,26,123878,0,3,27,31,123916,0,3,32,40,124014,0,3,41,45,124018,0],"p":"hibernate-core/src/main/java/org/hibernate/boot/jaxb/internal/stax/package-info.java","s":"/**\n * Contains basic support for Java XML Processing (JAXP) via Streaming API for XML (StAX)\n */\npackage org.hibernate.boot.jaxb.internal.stax;\n"}

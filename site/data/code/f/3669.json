@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[5,8,11,123134,0,5,12,21,123299,0,5,22,26,125848,0,5,27,30,125853,0],"p":"hibernate-core/src/main/java/org/hibernate/jdbc/spi/package-info.java","s":"/// Supported low-level JDBC contracts which are independent of Hibernate's\n/// runtime JDBC service implementations.\n///\n/// @since 8.0\n/// @author Steve Ebersole\npackage org.hibernate.jdbc.spi;\n"}

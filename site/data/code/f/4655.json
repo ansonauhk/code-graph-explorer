@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[7,8,11,123134,0,7,12,21,123299,0,7,22,27,126313,0,7,28,33,126349,0],"p":"hibernate-core/src/main/java/org/hibernate/query/named/package-info.java","s":"/**\n * Support for named queries\n *\n * @see org.hibernate.query.spi.QueryEngine#getNamedObjectRepository()\n *\n * @author Steve Ebersole\n */\npackage org.hibernate.query.named;\n"}

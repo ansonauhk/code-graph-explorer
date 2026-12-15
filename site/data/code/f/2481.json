@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,29,124689,0,4,30,38,124957,0,4,39,42,124959,0],"p":"hibernate-core/src/main/java/org/hibernate/dialect/mutation/spi/package-info.java","s":"/// Supported Dialect contracts for selecting multi-table mutation fallback\n/// behavior.\n///\n/// @author Steve Ebersole\npackage org.hibernate.dialect.mutation.spi;\n"}

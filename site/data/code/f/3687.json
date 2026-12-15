@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[6,8,11,123134,0,6,12,21,123299,0,6,22,25,125854,0,6,26,30,125859,0],"p":"hibernate-core/src/main/java/org/hibernate/jpa/boot/package-info.java","s":"/**\n * Support for bootstrapping a Jakarta Persistence\n * {@link jakarta.persistence.EntityManagerFactory}\n *\n * @author Steve Ebersole\n */\npackage org.hibernate.jpa.boot;\n"}

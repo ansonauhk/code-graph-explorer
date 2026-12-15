@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,28,125170,0,4,29,32,125290,0],"p":"hibernate-core/src/main/java/org/hibernate/engine/spi/package-info.java","s":"/**\n * This package defines some central internal SPI abstractions\n * used throughout the implementation of Hibernate.\n */\npackage org.hibernate.engine.spi;\n"}

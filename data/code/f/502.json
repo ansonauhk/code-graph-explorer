@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,26,123878,0,3,27,34,123889,0,3,35,43,123890,0],"p":"hibernate-core/src/main/java/org/hibernate/boot/archive/internal/package-info.java","s":"/**\n * The internals of archive scanning support.\n */\npackage org.hibernate.boot.archive.internal;\n"}

@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,25,125854,0,3,26,31,125863,0,3,32,40,125864,0],"p":"hibernate-core/src/main/java/org/hibernate/jpa/event/internal/package-info.java","s":"/**\n * Internal details of implementing support for JPA callbacks\n */\npackage org.hibernate.jpa.event.internal;\n"}

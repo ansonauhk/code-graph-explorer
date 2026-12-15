@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,27,126303,0,3,28,31,126308,0],"p":"hibernate-core/src/main/java/org/hibernate/proxy/map/package-info.java","s":"/**\n * Proxies for entity objects represented as Java {@linkplain java.util.Map maps}.\n */\npackage org.hibernate.proxy.map;\n"}

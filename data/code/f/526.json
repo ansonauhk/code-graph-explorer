@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[5,8,11,123134,0,5,12,21,123299,0,5,22,26,123878,0,5,27,33,123902,0,5,34,42,123903,0],"p":"hibernate-core/src/main/java/org/hibernate/boot/cfgxml/internal/package-info.java","s":"/**\n * Implementation of the service for processing and handling {@code cfg.xml} files.\n *\n * @author Steve Ebersole\n */\npackage org.hibernate.boot.cfgxml.internal;\n"}

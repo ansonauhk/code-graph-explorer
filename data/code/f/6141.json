@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,26,126846,0,3,27,35,126847,0],"p":"hibernate-core/src/main/java/org/hibernate/stat/internal/package-info.java","s":"/**\n * The built-in implementation of the statistics collection service.\n */\npackage org.hibernate.stat.internal;\n"}

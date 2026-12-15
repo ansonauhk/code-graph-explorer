@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,29,124689,0,3,30,39,124732,0,3,40,48,124733,0],"p":"hibernate-core/src/main/java/org/hibernate/dialect/aggregate/internal/package-info.java","s":"/// Built-in aggregate-column implementations and boot-model adapters.\n///\n/// @author Steve Ebersole\npackage org.hibernate.dialect.aggregate.internal;\n"}

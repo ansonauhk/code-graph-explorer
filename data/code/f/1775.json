@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,27,124582,0,3,28,31,124592,0,3,32,37,124607,0],"p":"hibernate-core/src/main/java/org/hibernate/cache/spi/entry/package-info.java","s":"/**\n * This package defines formats for disassembled state kept in the second level cache.\n */\npackage org.hibernate.cache.spi.entry;\n"}

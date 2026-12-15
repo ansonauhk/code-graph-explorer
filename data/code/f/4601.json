@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,27,126313,0,3,28,31,126332,0,3,32,35,126337,0],"p":"hibernate-core/src/main/java/org/hibernate/query/hql/spi/package-info.java","s":"/**\n * SPIs for HQL support.\n */\npackage org.hibernate.query.hql.spi;\n"}

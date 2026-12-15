@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[5,8,11,123134,0,5,12,21,123299,0,5,22,29,124689,0,5,30,39,125132,0],"p":"hibernate-core/src/main/java/org/hibernate/dialect/temptable/package-info.java","s":"/**\n * Support for temporary tables.\n *\n * @see org.hibernate.dialect.temptable.spi.TemporaryTableExporter\n */\npackage org.hibernate.dialect.temptable;\n"}

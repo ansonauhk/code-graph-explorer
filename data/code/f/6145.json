@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[5,8,11,123134,0,5,12,21,123299,0,5,22,26,126846,0,5,27,30,126849,0],"p":"hibernate-core/src/main/java/org/hibernate/stat/spi/package-info.java","s":"/**\n * An SPI allowing customized statistics collection.\n *\n * @see org.hibernate.stat.spi.StatisticsImplementor\n */\npackage org.hibernate.stat.spi;\n"}

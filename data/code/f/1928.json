@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,29,124678,0,3,30,38,124679,0],"p":"hibernate-core/src/main/java/org/hibernate/context/internal/package-info.java","s":"/**\n * Internal implementations and support around \"current session\" handling.\n */\npackage org.hibernate.context.internal;\n"}

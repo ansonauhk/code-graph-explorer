@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,26,126858,0,3,27,33,126859,0,3,34,41,126867,0,3,42,45,126869,0],"p":"hibernate-core/src/main/java/org/hibernate/tool/schema/extract/spi/package-info.java","s":"/**\n * Defines an SPI for schema information extraction from the database via JDBC.\n */\npackage org.hibernate.tool.schema.extract.spi;\n"}

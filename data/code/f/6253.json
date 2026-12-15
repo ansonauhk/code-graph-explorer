@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,26,126858,0,3,27,33,126859,0],"p":"hibernate-core/src/main/java/org/hibernate/tool/schema/package-info.java","s":"/**\n * Contains tooling related to DDL generation, export, migration, and validation.\n */\npackage org.hibernate.tool.schema;\n"}

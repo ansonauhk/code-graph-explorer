@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,26,126895,0,3,27,37,126913,0,3,38,42,126971,0,3,43,46,126990,0],"p":"hibernate-core/src/main/java/org/hibernate/type/descriptor/jdbc/spi/package-info.java","s":"/**\n * SPIs related to {@link org.hibernate.type.descriptor.jdbc.JdbcType}.\n */\npackage org.hibernate.type.descriptor.jdbc.spi;\n"}

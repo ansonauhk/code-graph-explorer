@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,27,125351,0,4,28,36,125352,0],"p":"hibernate-core/src/main/java/org/hibernate/event/internal/package-info.java","s":"/**\n * This package defines a default set of event listeners that implement\n * the default behaviors of Hibernate session operations.\n */\npackage org.hibernate.event.internal;\n"}

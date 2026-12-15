@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,26,123878,0,3,27,30,124505,0],"p":"hibernate-core/src/main/java/org/hibernate/boot/spi/package-info.java","s":"/**\n * A range of SPIs allowing integration with&mdash;and customization of&mdash;the process of building metadata.\n */\npackage org.hibernate.boot.spi;\n"}

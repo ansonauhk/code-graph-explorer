@@ -1,0 +1,1 @@
+{"L":null,"e":[53750,7,53751,4,53752,6],"o":[0,8,11,123134,0,0,12,21,123299,0,0,22,29,125899,0,2,17,30,53750,1,4,9,17,53751,1,6,7,21,53752,1],"p":"hibernate-core/src/main/java/org/hibernate/mapping/SortableValue.java","s":"package org.hibernate.mapping;\n\npublic interface SortableValue {\n\n\tboolean isSorted();\n\n\tint[] sortProperties();\n}\n"}

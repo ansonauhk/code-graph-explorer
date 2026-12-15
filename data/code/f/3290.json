@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[5,8,11,123134,0,5,12,21,123299,0,5,22,27,125351,0,5,28,35,125373,0,5,36,39,125376,0],"p":"hibernate-core/src/main/java/org/hibernate/event/service/spi/package-info.java","s":"/**\n * An SPI for the event listener registration service.\n *\n * @see org.hibernate.event.service.spi.EventListenerRegistry\n */\npackage org.hibernate.event.service.spi;\n"}

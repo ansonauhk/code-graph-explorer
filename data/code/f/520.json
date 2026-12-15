@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[5,8,11,123134,0,5,12,21,123299,0,5,22,26,123878,0,5,27,41,123893,0],"p":"hibernate-core/src/main/java/org/hibernate/boot/beanvalidation/package-info.java","s":"/**\n * Support for integrating Jakarta Bean Validation.\n *\n * @author Steve Ebersole\n */\npackage org.hibernate.boot.beanvalidation;\n"}

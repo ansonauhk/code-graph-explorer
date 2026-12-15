@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,25,126660,0],"p":"hibernate-core/src/main/java/org/hibernate/spi/package-info.java","s":"/**\n * A tiny SPI for dealing with compound names and navigable paths.\n */\npackage org.hibernate.spi;\n"}

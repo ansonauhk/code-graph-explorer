@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[5,8,11,123134,0,5,12,21,123299,0,5,22,24,125733,0,5,25,31,125774,0],"p":"hibernate-core/src/main/java/org/hibernate/id/insert/package-info.java","s":"/**\n * Contains a framework of strategies for retrieving database-generated ids.\n *\n * @see org.hibernate.id.insert.InsertGeneratedIdentifierDelegate\n */\npackage org.hibernate.id.insert;\n"}

@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,24,125733,0,3,25,29,125776,0],"p":"hibernate-core/src/main/java/org/hibernate/id/uuid/package-info.java","s":"/**\n * Contains the {@link org.hibernate.id.uuid.UuidGenerator}.\n */\npackage org.hibernate.id.uuid;\n"}

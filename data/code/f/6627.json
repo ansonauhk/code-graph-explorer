@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,26,126895,0,3,27,33,126997,0,3,34,38,127014,0],"p":"hibernate-core/src/main/java/org/hibernate/type/format/jaxb/package-info.java","s":"/**\n * An implementation of {@link org.hibernate.type.format.FormatMapper} using JAXB.\n */\npackage org.hibernate.type.format.jaxb;\n"}

@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,29,124689,0,4,30,41,124990,0],"p":"hibernate-core/src/main/java/org/hibernate/dialect/rowsecurity/package-info.java","s":"/// Row-level-security support. Provider contracts are defined in\n/// [org.hibernate.dialect.rowsecurity.spi].\n///\n/// @author Steve Ebersole\npackage org.hibernate.dialect.rowsecurity;\n"}

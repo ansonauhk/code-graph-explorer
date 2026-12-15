@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,30,126594,0,3,31,42,126621,0,3,43,51,126636,0],"p":"hibernate-core/src/main/java/org/hibernate/resource/transaction/internal/package-info.java","s":"/**\n * Internal implementation details for the resource-level transaction capabilities of Hibernate.\n */\npackage org.hibernate.resource.transaction.internal;\n"}

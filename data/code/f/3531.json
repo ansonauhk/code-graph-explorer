@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,32,125781,0,4,33,41,125782,0],"p":"hibernate-core/src/main/java/org/hibernate/integrator/internal/package-info.java","s":"/**\n * Implementation of the SPI for extensions which integrate with Hibernate via the\n * {@link org.hibernate.service.Service} mechanism.\n */\npackage org.hibernate.integrator.internal;\n"}

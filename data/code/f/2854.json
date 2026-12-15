@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[4,8,11,123134,0,4,12,21,123299,0,4,22,29,124689,0,4,30,36,125155,0,4,37,40,125160,0],"p":"hibernate-core/src/main/java/org/hibernate/dialect/unique/spi/package-info.java","s":"/// Supported Dialect strategies for unique-key representation and DDL.\n///\n/// @author Steve Ebersole\n/// @since 8.0\npackage org.hibernate.dialect.unique.spi;\n"}

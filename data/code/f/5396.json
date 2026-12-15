@@ -1,0 +1,1 @@
+{"L":null,"e":null,"o":[3,8,11,123134,0,3,12,21,123299,0,3,22,30,126594,0,3,31,35,126608,0,3,36,44,126609,0],"p":"hibernate-core/src/main/java/org/hibernate/resource/jdbc/internal/package-info.java","s":"/**\n * Implementation of the SPI for managing JDBC connections and other heavyweight resources.\n */\npackage org.hibernate.resource.jdbc.internal;\n"}

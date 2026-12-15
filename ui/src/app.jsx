@@ -158,6 +158,7 @@ function Macro({ M, onClass, dark }) {
   const [level, setLevel] = useState('package');
   const [find, setFind] = useState('');
   const sig = useRef(null);
+  const [fail, setFail] = useState(null);
   const areas = useMemo(() => {
     const cnt = new Map();
     M.packages.forEach(([, size, area]) => cnt.set(area, (cnt.get(area) || 0) + size));
@@ -177,7 +178,8 @@ function Macro({ M, onClass, dark }) {
       M.classEdges.forEach(([a, b, n]) => g.addEdge('c' + a, 'c' + b, { size: 0.4, color: edgeCol }));
     }
     let hover = null, nb = new Set();
-    const r = new Sigma(g, box.current, {
+    let r;
+    try { r = new Sigma(g, box.current, {
       hideEdgesOnMove: true, labelRenderedSizeThreshold: level === 'package' ? 7 : 9, labelColor: { color: ink }, labelFont: 'Inter, system-ui, sans-serif', labelSize: 12, zIndex: true,
       defaultDrawNodeHover: (ctx, d, s) => {
         const t = d.full || d.label; ctx.font = `600 13px ${s.labelFont}`; const w = ctx.measureText(t).width;
@@ -191,7 +193,8 @@ function Macro({ M, onClass, dark }) {
         const [s, t] = g.extremities(e);
         return s === hover || t === hover ? { ...a, color: dark ? 'rgba(240,240,240,0.55)' : 'rgba(18,18,18,0.45)', size: Math.max(1, a.size), zIndex: 1 } : { ...a, hidden: true };
       },
-    });
+    }); } catch (e) { setFail(String(e && e.message || e)); return; }
+    setFail(null);
     r.on('enterNode', ({ node }) => { hover = node; nb = new Set(g.neighbors(node)); r.refresh({ skipIndexation: true }); });
     r.on('leaveNode', () => { hover = null; nb = new Set(); r.refresh({ skipIndexation: true }); });
     r.on('clickNode', ({ node }) => {
@@ -223,11 +226,22 @@ function Macro({ M, onClass, dark }) {
         <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={level === 'package' ? '找 package，例如 engine.internal' : '找 class，例如 SessionImpl'} aria-label="尋找節點" />
       </div>
       {matches.length > 0 && <div className="chips">{matches.map(([n, f]) => <button key={n} onClick={() => focus(n)}>{f.replace(/^org\.hibernate\./, '')}</button>)}</div>}
+      {fail && <div className="err" role="alert"><b>這個瀏覽器無法畫出全貌圖（需要 WebGL）。</b> {fail}。呼叫鏈分頁不需要 WebGL。</div>}
       <div className="sig" ref={box} />
       <div className="legend">{areas.map(([a, c]) => <span key={a}><i style={{ background: c }} />{a.replace(/^org\.hibernate\.?/, '') || '(root)'}</span>)}<span><i style={{ background: GREY }} />其他</span></div>
       <p className="muted">滑過節點看它的連線；{level === 'package' ? '點 package 進入它的 class。' : '點 class 會切到呼叫鏈視圖並列出它的方法。'}</p>
     </div>
   );
+}
+
+class Guard extends React.Component {
+  constructor(p) { super(p); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidUpdate(prev) { if (prev.view !== this.props.view && this.state.err) this.setState({ err: null }); }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return <div className="err" role="alert"><b>這個視圖無法顯示。</b> {String(this.state.err && this.state.err.message || this.state.err)}</div>;
+  }
 }
 
 function App({ M, D }) {
@@ -246,7 +260,7 @@ function App({ M, D }) {
         <a href="#macro" className={view === 'macro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('macro'); }}>全貌：package 與 class</a>
         <a href="#micro" className={view === 'micro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('micro'); }}>呼叫鏈：方法的 N-hop</a>
       </nav>
-      {view === 'macro' ? <Macro M={M} onClass={onClass} dark={dark} /> : <ReactFlowProvider><Micro D={D} pick={pick} dark={dark} /></ReactFlowProvider>}
+      <Guard view={view}>{view === 'macro' ? <Macro M={M} onClass={onClass} dark={dark} /> : <ReactFlowProvider><Micro D={D} pick={pick} dark={dark} /></ReactFlowProvider>}</Guard>
     </>
   );
 }

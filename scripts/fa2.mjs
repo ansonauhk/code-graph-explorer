@@ -1,0 +1,11 @@
+import { createRequire } from 'module';
+const require = createRequire(process.argv[2] + '/package.json');
+const Graph = require('graphology');
+const fa2 = require('graphology-layout-forceatlas2');
+const { clusters } = require('graphology-generators/random');
+const n = Number(process.argv[3]);
+const g = clusters(Graph, { order: n, size: n * 4, clusters: 40 });
+g.forEachNode(k => g.mergeNodeAttributes(k, { x: Math.random(), y: Math.random() }));
+const t = Date.now();
+fa2.assign(g, { iterations: 100, settings: { ...fa2.inferSettings(g), barnesHutOptimize: true } });
+console.log(`nodes=${g.order} edges=${g.size} fa2_100_iter_ms=${Date.now() - t} sample=`, g.getNodeAttributes(g.nodes()[0]));

@@ -1,0 +1,264 @@
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ReactFlow, ReactFlowProvider, Background, Controls, Handle, Position, MarkerType, useReactFlow } from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+import ELK from 'elkjs/lib/elk.bundled.js';
+import Graph from 'graphology';
+import Sigma from 'sigma';
+
+const $ = (s) => document.querySelector(s);
+const PALETTE = ['#e3120b', '#2e6f8e', '#d49b00', '#3a9b5c', '#8a4fb8', '#e0701b', '#17a2a2', '#b5447a', '#6d7f1f', '#4a6fd1'];
+const GREY = '#9aa3a8';
+
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  return matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function useDark() {
+  const [d, setD] = useState(isDark());
+  useEffect(() => {
+    const f = () => setD(isDark());
+    const mo = new MutationObserver(f); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', f);
+    return () => { mo.disconnect(); mq.removeEventListener('change', f); };
+  }, []);
+  return d;
+}
+
+async function load(url, onBytes) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  const rd = r.body.getReader(); const parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onBytes(n); }
+  const buf = new Uint8Array(n); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+import { prepMicro, walk } from './graph.js';
+
+const elk = new ELK();
+async function layout(D, g, root) {
+  const children = [...g.nodes.keys()].map((id) => ({ id: String(id), width: Math.max(150, Math.min(340, 24 + 7.2 * Math.max(D.label(id).length, D.types[0] && 10))), height: 46 }));
+  const edges = [...g.edges.values()].map((e, i) => ({ id: 'e' + i, sources: [String(e.s)], targets: [String(e.t)] }));
+  const res = await elk.layout({ id: 'g', layoutOptions: { 'elk.algorithm': 'layered', 'elk.direction': 'RIGHT', 'elk.layered.spacing.nodeNodeBetweenLayers': '70', 'elk.spacing.nodeNode': '14', 'elk.edgeRouting': 'SPLINES' }, children, edges });
+  return res.children.map((c) => ({ id: c.id, type: 'm', position: { x: c.x, y: c.y }, data: { id: +c.id, root: +c.id === root, label: D.label(+c.id), full: D.full(+c.id), w: c.width } }));
+}
+
+function MNode({ data }) {
+  const i = data.label.indexOf('#');
+  return (
+    <div className={'mn' + (data.root ? ' root' : '')} style={{ width: data.w }} title={data.full}>
+      <Handle type="target" position={Position.Left} />
+      <small>{data.label.slice(0, i)}</small>
+      <b>{data.label.slice(i + 1)}</b>
+      <Handle type="source" position={Position.Right} />
+    </div>
+  );
+}
+const nodeTypes = { m: MNode };
+
+function Micro({ D, pick, dark }) {
+  const rf = useReactFlow();
+  const [q, setQ] = useState('');
+  const [root, setRoot] = useState(null);
+  const [dir, setDir] = useState('both');
+  const [depth, setDepth] = useState(2);
+  const [max] = useState(120);
+  const [nodes, setNodes] = useState([]);
+  const [edges, setEdges] = useState([]);
+  const [info, setInfo] = useState('');
+  const gRef = useRef(null);
+
+  useEffect(() => {
+    if (pick) { setQ(pick.q); if (pick.root != null) setRoot(pick.root); }
+  }, [pick]);
+
+  const results = useMemo(() => {
+    const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!toks.length) return [];
+    const r = [];
+    for (let i = 0; i < D.n && r.length < 400; i++) if (toks.every((t) => D.search[i].includes(t))) r.push(i);
+    r.sort((a, b) => D.search[a].length - D.search[b].length);
+    return r.slice(0, 40);
+  }, [q, D]);
+
+  const render = useCallback(async (g, focus) => {
+    const ns = await layout(D, g, focus);
+    const es = [...g.edges.values()].map((e) => ({
+      id: e.s + '>' + e.t, source: String(e.s), target: String(e.t),
+      style: e.dyn ? { strokeDasharray: '5 4' } : undefined,
+      markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
+    }));
+    setNodes(ns); setEdges(es);
+    requestAnimationFrame(() => rf.fitView({ padding: 0.12, duration: 300 }));
+  }, [D, rf]);
+
+  useEffect(() => {
+    if (root == null) return;
+    const g = { nodes: new Map(), edges: new Map() };
+    let tr = false;
+    if (dir !== 'in') tr = walk(D, root, 'out', depth, max, g) || tr;
+    if (dir !== 'out') tr = walk(D, root, 'in', depth, max, g) || tr;
+    gRef.current = g;
+    setInfo(`${g.nodes.size} 個方法、${g.edges.size} 條邊` + (tr ? `，已在 ${max} 個節點截斷` : ''));
+    render(g, root);
+  }, [root, dir, depth, max, D, render]);
+
+  const expand = useCallback((id) => {
+    const g = gRef.current; if (!g) return;
+    const before = g.nodes.size;
+    walk(D, id, 'out', 1, g.nodes.size + 40, g);
+    walk(D, id, 'in', 1, g.nodes.size + 40, g);
+    setInfo(`${g.nodes.size} 個方法、${g.edges.size} 條邊（展開 ${D.label(id)}，新增 ${g.nodes.size - before}）`);
+    render(g, root);
+  }, [D, render, root]);
+
+  return (
+    <div className="micro">
+      <aside>
+        <label htmlFor="q">搜尋方法</label>
+        <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="例如 SessionImpl fireMerge" autoComplete="off" />
+        <ul className="res">
+          {results.map((i) => (
+            <li key={i}><button className={i === root ? 'on' : ''} onClick={() => setRoot(i)} title={D.full(i)}>{D.label(i)}</button></li>
+          ))}
+          {q && !results.length && <li className="muted">沒有符合的方法</li>}
+        </ul>
+        <div className="ctl">
+          <label htmlFor="dir">方向</label>
+          <select id="dir" value={dir} onChange={(e) => setDir(e.target.value)}>
+            <option value="both">callers + callees</option>
+            <option value="in">只看 callers</option>
+            <option value="out">只看 callees</option>
+          </select>
+          <label htmlFor="depth">層數</label>
+          <select id="depth" value={depth} onChange={(e) => setDepth(+e.target.value)}>
+            {[1, 2, 3].map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
+        </div>
+        <p className="muted">{root == null ? '選一個方法開始。' : info}</p>
+        <p className="muted">點節點可再展開一層。虛線是經由介面或父類別的動態分派。</p>
+      </aside>
+      <div className="flow">
+        <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} colorMode={dark ? 'dark' : 'light'}
+          onNodeClick={(_, n) => expand(n.data.id)} nodesDraggable={true} minZoom={0.1} proOptions={{ hideAttribution: false }}>
+          <Background gap={24} />
+          <Controls showInteractive={false} />
+        </ReactFlow>
+      </div>
+    </div>
+  );
+}
+
+// ---------- macro: Sigma with precomputed ForceAtlas2 positions ----------
+function Macro({ M, onClass, dark }) {
+  const box = useRef(null);
+  const [level, setLevel] = useState('package');
+  const [find, setFind] = useState('');
+  const sig = useRef(null);
+  const areas = useMemo(() => {
+    const cnt = new Map();
+    M.packages.forEach(([, size, area]) => cnt.set(area, (cnt.get(area) || 0) + size));
+    return [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, PALETTE.length).map(([a], i) => [a, PALETTE[i]]);
+  }, [M]);
+  const colorOf = useMemo(() => { const m = new Map(areas); return (a) => m.get(a) || GREY; }, [areas]);
+
+  useEffect(() => {
+    const g = new Graph({ type: 'directed' });
+    const ink = dark ? '#e8edf0' : '#121212';
+    const edgeCol = dark ? 'rgba(200,215,225,0.07)' : 'rgba(30,50,60,0.06)';
+    if (level === 'package') {
+      M.packages.forEach(([name, size, area], i) => g.addNode('p' + i, { x: M.packagePos[i][0], y: M.packagePos[i][1], size: 2 + Math.sqrt(size) * 1.6, color: colorOf(area), label: name.replace(/^org\.hibernate\./, ''), full: name }));
+      M.packageEdges.forEach(([a, b, n]) => g.addEdge('p' + a, 'p' + b, { size: Math.min(4, 0.3 + Math.log10(n)), color: edgeCol }));
+    } else {
+      M.classes.forEach(([name, p, size], i) => g.addNode('c' + i, { x: M.classPos[i][0], y: M.classPos[i][1], size: 1.5 + Math.sqrt(size) * 0.7, color: colorOf(M.packages[p][2]), label: name.slice(name.lastIndexOf('.') + 1), full: name }));
+      M.classEdges.forEach(([a, b, n]) => g.addEdge('c' + a, 'c' + b, { size: 0.4, color: edgeCol }));
+    }
+    let hover = null, nb = new Set();
+    const r = new Sigma(g, box.current, {
+      hideEdgesOnMove: true, labelRenderedSizeThreshold: level === 'package' ? 7 : 9, labelColor: { color: ink }, labelFont: 'Inter, system-ui, sans-serif', labelSize: 12, zIndex: true,
+      defaultDrawNodeHover: (ctx, d, s) => {
+        const t = d.full || d.label; ctx.font = `600 13px ${s.labelFont}`; const w = ctx.measureText(t).width;
+        ctx.fillStyle = dark ? '#1c2a31' : '#ffffff'; ctx.strokeStyle = dark ? '#3b4f59' : '#c9d6dc';
+        ctx.beginPath(); ctx.rect(d.x + d.size + 4, d.y - 12, w + 14, 24); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = ink; ctx.fillText(t, d.x + d.size + 11, d.y + 5);
+      },
+      nodeReducer: (n, a) => (hover && n !== hover && !nb.has(n) ? { ...a, color: dark ? '#2b383f' : '#dde4e8', label: '', zIndex: 0 } : { ...a, zIndex: 1 }),
+      edgeReducer: (e, a) => {
+        if (!hover) return a;
+        const [s, t] = g.extremities(e);
+        return s === hover || t === hover ? { ...a, color: dark ? 'rgba(240,240,240,0.55)' : 'rgba(18,18,18,0.45)', size: Math.max(1, a.size), zIndex: 1 } : { ...a, hidden: true };
+      },
+    });
+    r.on('enterNode', ({ node }) => { hover = node; nb = new Set(g.neighbors(node)); r.refresh({ skipIndexation: true }); });
+    r.on('leaveNode', () => { hover = null; nb = new Set(); r.refresh({ skipIndexation: true }); });
+    r.on('clickNode', ({ node }) => {
+      const full = g.getNodeAttribute(node, 'full');
+      if (level === 'package') { setLevel('class'); setFind(full + '.'); } else onClass(full);
+    });
+    sig.current = { r, g };
+    return () => { r.kill(); sig.current = null; };
+  }, [level, M, dark, colorOf, onClass]);
+
+  const matches = useMemo(() => {
+    if (!find || !sig.current) return [];
+    const f = find.toLowerCase(); const out = [];
+    sig.current.g.forEachNode((n, a) => { if (out.length < 12 && a.full.toLowerCase().includes(f)) out.push([n, a.full]); });
+    return out;
+  }, [find, level]);
+  const focus = (n) => {
+    const { r, g } = sig.current; const p = r.getNodeDisplayData(n);
+    if (p) r.getCamera().animate({ x: p.x, y: p.y, ratio: level === 'package' ? 0.25 : 0.08 }, { duration: 500 });
+  };
+
+  return (
+    <div className="macro">
+      <div className="bar">
+        <div className="seg" role="group" aria-label="層級">
+          <button className={level === 'package' ? 'on' : ''} onClick={() => setLevel('package')}>Package（{M.packages.length}）</button>
+          <button className={level === 'class' ? 'on' : ''} onClick={() => setLevel('class')}>Class（{M.classes.length.toLocaleString()}）</button>
+        </div>
+        <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={level === 'package' ? '找 package，例如 engine.internal' : '找 class，例如 SessionImpl'} aria-label="尋找節點" />
+      </div>
+      {matches.length > 0 && <div className="chips">{matches.map(([n, f]) => <button key={n} onClick={() => focus(n)}>{f.replace(/^org\.hibernate\./, '')}</button>)}</div>}
+      <div className="sig" ref={box} />
+      <div className="legend">{areas.map(([a, c]) => <span key={a}><i style={{ background: c }} />{a.replace(/^org\.hibernate\.?/, '') || '(root)'}</span>)}<span><i style={{ background: GREY }} />其他</span></div>
+      <p className="muted">滑過節點看它的連線；{level === 'package' ? '點 package 進入它的 class。' : '點 class 會切到呼叫鏈視圖並列出它的方法。'}</p>
+    </div>
+  );
+}
+
+function App({ M, D }) {
+  const dark = useDark();
+  const [view, setView] = useState(location.hash === '#micro' ? 'micro' : 'macro');
+  const [pick, setPick] = useState(() => {
+    const i = D.search.findIndex((s) => s === 'org.hibernate.internal.sessionimpl#firemerge()');
+    return { q: 'SessionImpl fireMerge', root: i >= 0 ? i : null };
+  });
+  useEffect(() => { const f = () => setView(location.hash === '#micro' ? 'micro' : 'macro'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  const go = (v) => { location.hash = v; setView(v); };
+  const onClass = useCallback((full) => { setPick({ q: full + '#', root: null }); go('micro'); }, []);
+  return (
+    <>
+      <nav className="tabs">
+        <a href="#macro" className={view === 'macro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('macro'); }}>全貌：package 與 class</a>
+        <a href="#micro" className={view === 'micro' ? 'on' : ''} onClick={(e) => { e.preventDefault(); go('micro'); }}>呼叫鏈：方法的 N-hop</a>
+      </nav>
+      {view === 'macro' ? <Macro M={M} onClass={onClass} dark={dark} /> : <ReactFlowProvider><Micro D={D} pick={pick} dark={dark} /></ReactFlowProvider>}
+    </>
+  );
+}
+
+(async () => {
+  const st = $('#status');
+  try {
+    let a = 0, b = 0;
+    const show = () => { st.textContent = `載入圖資料 ${((a + b) / 1048576).toFixed(1)} MB…`; };
+    const [M, raw] = await Promise.all([load('data/macro.json', (n) => { a = n; show(); }), load('data/micro.json', (n) => { b = n; show(); })]);
+    const D = prepMicro(raw);
+    st.remove();
+    createRoot($('#app')).render(<App M={M} D={D} />);
+  } catch (e) { st.textContent = '圖資料載入失敗：' + e.message; }
+})();

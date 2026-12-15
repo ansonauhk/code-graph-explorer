@@ -305,9 +305,9 @@ function Refs({ X, triples, total, name, onRef, curFile }) {
   if (!total) return <p className="muted sm">No references in hibernate-core.</p>;
   return (
     <>
-      <p className="muted sm">{fmt(total)} references in {fmt(groups.length)}{triples.length / 3 < total ? '+' : ''} files{triples.length / 3 < total ? ` (first ${fmt(triples.length / 3)} listed)` : ''}</p>
+      <p className="muted sm">{fmt(total)} {total === 1 ? 'reference' : 'references'} in {fmt(groups.length)}{triples.length / 3 < total ? '+' : ''} {groups.length === 1 && triples.length / 3 >= total ? 'file' : 'files'}{triples.length / 3 < total ? ` (first ${fmt(triples.length / 3)} listed)` : ''}</p>
       {groups.slice(0, shown).map(([fi, rows], k) => <RefGroup key={fi} X={X} fi={fi} rows={rows} name={name} open={k < 3} onRef={onRef} curFile={curFile} />)}
-      {groups.length > shown && <button className="more" onClick={() => setShown(shown + 50)}>Show {Math.min(50, groups.length - shown)} more files</button>}
+      {groups.length > shown && <button className="more" onClick={() => setShown(shown + 50)}>Show {Math.min(50, groups.length - shown)} more {Math.min(50, groups.length - shown) === 1 ? 'file' : 'files'}</button>}
     </>
   );
 }

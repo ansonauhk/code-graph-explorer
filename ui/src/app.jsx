@@ -122,7 +122,12 @@ function Micro({ D, pick, openSrc, dark }) {
       const fit = Math.min(box.clientWidth / ((x1 - x0) * 1.12), box.clientHeight / ((y1 - y0) * 1.12));
       const c = ns.find((n) => n.id === String(center ?? focus));
       if (fit >= 0.62 || !c) rf.fitView({ padding: 0.12, duration: 350, maxZoom: 1.1 });
-      else rf.setCenter(c.position.x + c.data.w / 2, c.position.y + 22, { zoom: Math.min(0.85, Math.max(0.62, fit)), duration: 350 });
+      else {
+        // Keep the method in view but never scroll past the edge of the chain, so no empty band shows.
+        const z = 0.8, pad = 24 / z, hw = box.clientWidth / 2 / z, hh = box.clientHeight / 2 / z;
+        const cx = (lo, hi, v, h) => (hi - lo + 2 * pad <= 2 * h ? (lo + hi) / 2 : Math.min(Math.max(v, lo - pad + h), hi + pad - h));
+        rf.setCenter(cx(x0, x1, c.position.x + c.data.w / 2, hw), cx(y0, y1, c.position.y + 22, hh), { zoom: z, duration: 350 });
+      }
     });
   }, [D, rf, openSrc, col]);
 

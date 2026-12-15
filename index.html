@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Hibernate ORM 程式碼圖：SCIP 範例</title>
-<meta name="claude:search" content="Hibernate ORM hibernate-core 的程式碼圖範例：scip-java 建索引、Go 匯入 SQLite，package/class 全貌（Sigma.js）與方法呼叫鏈（React Flow + ELK），附實測數字。">
+<title>Hibernate ORM code graph: a SCIP example</title>
+<meta name="claude:search" content="A code graph of Hibernate ORM hibernate-core: indexed with scip-java, loaded into SQLite with Go, a package/class overview (Sigma.js) and method call chains (React Flow + ELK), with measured numbers.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=74440ccb3f">
+<link rel="stylesheet" href="app.css?v=0d2422fef0">
 <style>
 :root{--bg:#fff;--ink:#121212;--sub:#4a5358;--muted:#6b757a;--red:#e3120b;--slate:#2e6f8e;--panel:#e3ecf0;--line:#d3dde2;--card:#fff;color-scheme:light}
 [data-theme=dark]{--bg:#10191e;--ink:#e8edf0;--sub:#b5c1c7;--muted:#8d9aa1;--red:#ff4a3d;--slate:#6fb0cf;--panel:#18262d;--line:#2a3a42;--card:#142026;color-scheme:dark}
@@ -68,68 +68,68 @@ footer{padding:30px 20px 50px;color:var(--muted);font-size:13px}
 </head>
 <body>
 <header>
-  <button class="theme" id="theme" type="button">切換深淺色</button>
-  <p class="kicker">SCIP 程式碼圖範例</p>
-  <h1>Hibernate ORM 的程式碼圖：從 index.scip 到可互動的圖</h1>
-  <p class="lede">用 scip-java 對 hibernate-core（約 91 萬行 Java）建索引，Go 匯入 SQLite，再匯出成這頁的靜態資料。上面的「全貌」是 package 與 class 層的依賴圖，版面先算好；「呼叫鏈」是任一方法的 callers 與 callees，用 ELK 即時排版。這頁沒有後端，瀏覽器裡的查詢和文件中的 SQL 用同一套分派規則。</p>
+  <button class="theme" id="theme" type="button">Toggle dark mode</button>
+  <p class="kicker">SCIP code graph example</p>
+  <h1>Hibernate ORM as a code graph: from index.scip to an interactive map</h1>
+  <p class="lede">hibernate-core (about 910,000 lines of Java) was indexed with scip-java, loaded into SQLite by a Go importer, and exported as the static data behind this page. The Overview tab is a package- and class-level dependency graph with a precomputed layout. The Call chain tab shows the callers and callees of any method, laid out live with ELK. There is no backend: the queries in your browser follow the same dispatch rules as the SQL in the design doc.</p>
   <div class="stats">
-    <div><b>908,586</b><span>行 Java（7,012 檔）</span></div>
+    <div><b>908,586</b><span>lines of Java (7,012 files)</span></div>
     <div><b>187 MB</b><span>index.scip</span></div>
-    <div><b>13 秒</b><span>匯入 SQLite（83 MB）</span></div>
-    <div><b>120,057</b><span>內部符號</span></div>
-    <div><b>186,215</b><span>呼叫與建構邊</span></div>
-    <div><b>0.1 ms</b><span>3 層 N-hop 查詢 p50</span></div>
+    <div><b>13 s</b><span>import into SQLite (83 MB)</span></div>
+    <div><b>120,057</b><span>internal symbols</span></div>
+    <div><b>186,215</b><span>call and constructor edges</span></div>
+    <div><b>0.1 ms</b><span>3-hop query p50</span></div>
   </div>
 </header>
 <main>
-  <div id="status">載入圖資料…</div>
+  <div id="status">Loading graph data…</div>
   <div id="jserr" class="err" hidden></div>
   <div id="app"></div>
 
-  <h2>實測數字</h2>
+  <h2>Measured numbers</h2>
   <div class="cols">
     <div>
       <table>
-        <tr><th>步驟</th><th class="n">結果</th></tr>
-        <tr><td>compileJava（無外掛／有 SemanticDB 外掛）</td><td class="n">113 s / 131 s</td></tr>
-        <tr><td>SemanticDB 檔案</td><td class="n">7,012 檔，175 MB</td></tr>
-        <tr><td>index-semanticdb 轉 SCIP</td><td class="n">24 s</td></tr>
-        <tr><td>Go 匯入（尖峰記憶體）</td><td class="n">11 至 13 s（195 MB）</td></tr>
-        <tr><td>Occurrence 總數</td><td class="n">1,611,412</td></tr>
-        <tr><td>其中 local 符號</td><td class="n">389,670（24.2%）</td></tr>
-        <tr><td>內部符號／外部符號</td><td class="n">120,057 / 9,292</td></tr>
+        <tr><th>Step</th><th class="n">Result</th></tr>
+        <tr><td>compileJava (without / with the SemanticDB plugin)</td><td class="n">113 s / 131 s</td></tr>
+        <tr><td>SemanticDB files</td><td class="n">7,012 files, 175 MB</td></tr>
+        <tr><td>index-semanticdb to SCIP</td><td class="n">24 s</td></tr>
+        <tr><td>Go import (peak memory)</td><td class="n">11 to 13 s (195 MB)</td></tr>
+        <tr><td>Total occurrences</td><td class="n">1,611,412</td></tr>
+        <tr><td>Of which local symbols</td><td class="n">389,670 (24.2%)</td></tr>
+        <tr><td>Internal / external symbols</td><td class="n">120,057 / 9,292</td></tr>
         <tr><td>CALLS / INSTANTIATES</td><td class="n">163,335 / 22,880</td></tr>
         <tr><td>REFERENCES_TYPE / ACCESSES_FIELD</td><td class="n">273,536 / 96,334</td></tr>
         <tr><td>method_override / dispatch_target</td><td class="n">50,316 / 126,532</td></tr>
-        <tr><td>ForceAtlas2 版面（class 圖 6,680 點）</td><td class="n">12.5 s，建置時先算</td></tr>
+        <tr><td>ForceAtlas2 layout (class graph, 6,680 nodes)</td><td class="n">12.5 s, precomputed at build</td></tr>
       </table>
-      <p class="muted">機器：4 核、15 GB。各跑一次，Gradle 設定已暖機。</p>
+      <p class="muted">Machine: 4 cores, 15 GB. One run each, with a warm Gradle configuration.</p>
     </div>
     <div>
       <table>
-        <tr><th>SQLite 查詢（100 個隨機方法）</th><th class="n">p50</th><th class="n">p95</th><th class="n">最大</th></tr>
-        <tr><td>callers，1 層</td><td class="n">0.1 ms</td><td class="n">0.1 ms</td><td class="n">0.4 ms</td></tr>
-        <tr><td>callers，2 層</td><td class="n">0.1 ms</td><td class="n">0.3 ms</td><td class="n">0.7 ms</td></tr>
-        <tr><td>callers，3 層</td><td class="n">0.1 ms</td><td class="n">0.8 ms</td><td class="n">2.0 ms</td></tr>
-        <tr><td>callees，1 層</td><td class="n">0.1 ms</td><td class="n">0.2 ms</td><td class="n">0.5 ms</td></tr>
-        <tr><td>callees，2 層</td><td class="n">0.1 ms</td><td class="n">0.6 ms</td><td class="n">1.6 ms</td></tr>
-        <tr><td>callees，3 層</td><td class="n">0.1 ms</td><td class="n">1.4 ms</td><td class="n">5.0 ms</td></tr>
+        <tr><th>SQLite query (100 random methods)</th><th class="n">p50</th><th class="n">p95</th><th class="n">max</th></tr>
+        <tr><td>callers, 1 hop</td><td class="n">0.1 ms</td><td class="n">0.1 ms</td><td class="n">0.4 ms</td></tr>
+        <tr><td>callers, 2 hops</td><td class="n">0.1 ms</td><td class="n">0.3 ms</td><td class="n">0.7 ms</td></tr>
+        <tr><td>callers, 3 hops</td><td class="n">0.1 ms</td><td class="n">0.8 ms</td><td class="n">2.0 ms</td></tr>
+        <tr><td>callees, 1 hop</td><td class="n">0.1 ms</td><td class="n">0.2 ms</td><td class="n">0.5 ms</td></tr>
+        <tr><td>callees, 2 hops</td><td class="n">0.1 ms</td><td class="n">0.6 ms</td><td class="n">1.6 ms</td></tr>
+        <tr><td>callees, 3 hops</td><td class="n">0.1 ms</td><td class="n">1.4 ms</td><td class="n">5.0 ms</td></tr>
       </table>
-      <p class="muted">上限 500 個節點；3 層 callers 有 1 次、callees 有 4 次被截斷。</p>
+      <p class="muted">Capped at 500 nodes; at 3 hops, 1 callers query and 4 callees queries hit the cap.</p>
     </div>
   </div>
 
-  <h2>在真實程式碼上抓到的兩個問題</h2>
-  <p><b>Annotation 參數被當成呼叫。</b><code>@Incubating(since = "...")</code> 裡的 <code>since</code> 在 SCIP 是對 annotation 元素方法的 reference，結果 <code>Incubating#since()</code> 多出約 1,400 個 caller。scip-java 把 annotation 型別標成 Interface，但簽名裡有 <code>@interface</code>；匯入時據此改標為 Annotation，並刪掉指向其元素的 CALLS 邊，共 2,422 條。</p>
-  <p><b>callees 查詢慢。</b>原本把動態分派寫成 UNION ALL 子查詢，SQLite 會先把子查詢整個算出來，每次約 470 ms。改成遞迴 CTE 的兩個遞迴分支後降到 0.1 ms，20 個隨機方法的結果與原寫法完全相同。</p>
-  <p class="muted">還沒解決的：用 Gradle 注入外掛再跑 index-semanticdb，專案符號仍是 <code>semanticdb maven . .</code>，沒有 Maven 座標。這頁只涵蓋 hibernate-core 的 src/main 與建置時產生的原始碼，不含測試與其他模組。</p>
+  <h2>Two problems found on real code</h2>
+  <p><b>Annotation arguments counted as calls.</b> In <code>@Incubating(since = "...")</code>, SCIP records <code>since</code> as a reference to the annotation element method, so <code>Incubating#since()</code> gained about 1,400 callers. scip-java marks annotation types as Interface, but the signature contains <code>@interface</code>. The importer uses that to re-mark them as Annotation and drops the CALLS edges to their elements, 2,422 in total.</p>
+  <p><b>Slow callees query.</b> Dynamic dispatch was first written as a UNION ALL subquery, which SQLite materialized in full, about 470 ms per query. Rewriting it as two recursive arms of a recursive CTE brought it down to 0.1 ms, with identical results on 20 random methods.</p>
+  <p class="muted">Still open: when the plugin is injected through Gradle and index-semanticdb runs afterwards, project symbols stay as <code>semanticdb maven . .</code> with no Maven coordinates. This page covers hibernate-core src/main and generated sources only, not tests or other modules.</p>
 </main>
-<footer>資料來源：hibernate/hibernate-orm 主幹，commit 3196460（2026 年 12 月 15 日）。Hibernate ORM 以 Apache License 2.0 授權。圖資料為建置時匯出的靜態 JSON，正式系統應改由後端 API 查詢 SQLite。</footer>
+<footer>Source: hibernate/hibernate-orm main branch, commit 3196460 (December 15, 2026). Hibernate ORM is licensed under the Apache License 2.0. The graph data is static JSON exported at build time; a production system would query SQLite through a backend API.</footer>
 <script>
 (function(){var r=document.documentElement,k='hib-theme';try{var s=localStorage.getItem(k);if(s)r.dataset.theme=s}catch(e){}
 document.getElementById('theme').onclick=function(){var d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem(k,r.dataset.theme)}catch(e){}}})();
 </script>
-<script>addEventListener("error",function(e){var b=document.getElementById("jserr");b.hidden=false;b.textContent="頁面發生錯誤："+(e.message||e.error);});addEventListener("unhandledrejection",function(e){var b=document.getElementById("jserr");b.hidden=false;b.textContent="頁面發生錯誤："+(e.reason&&e.reason.message||e.reason);});</script>
-<script src="app.js?v=74440ccb3f"></script>
+<script>addEventListener("error",function(e){var b=document.getElementById("jserr");b.hidden=false;b.textContent="Page error: "+(e.message||e.error);});addEventListener("unhandledrejection",function(e){var b=document.getElementById("jserr");b.hidden=false;b.textContent="Page error: "+(e.reason&&e.reason.message||e.reason);});</script>
+<script src="app.js?v=d8919dba1b"></script>
 </body>
 </html>
